@@ -78,7 +78,7 @@ function useCollections() {
     })
   }
 
-  const createCollectionMutation = useMutation({
+  const createMutation = useMutation({
     mutationFn: (name: string) =>
       collectionsApi.create({ name, type: defaultCollectionType }),
     onSuccess: async (collection) => {
@@ -98,7 +98,7 @@ function useCollections() {
     isPending: collectionsQuery.isPending,
     isError: collectionsQuery.isError,
     error: collectionsQuery.error,
-    createCollectionMutation,
+    createMutation,
   }
 }
 

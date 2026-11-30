@@ -1,27 +1,43 @@
 # DLAMS plan
 
-Last updated: 2026-11-11
+Last updated: 2026-11-30
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). For the full history up to
 2026-10-09, see [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-11-23)
+## Where we left off (2026-11-30)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-11-25).** PR #27 (`repeated-styling`: plan item 6b and
-  the shadcn style switch to `base-vega`) is merged to `main` (`bc9ba23`),
-  and the owner checked the live site (2026-11-25): good. Claude created
-  branch `styling-cleanup` from `main` for item 6c; nothing is on it but
-  this doc update. Run `git status` and `git log` first: the owner commits
-  and pushes everything, and a push to `main` deploys (docs included).
-  `gh` is installed and logged in; do not watch CI unless asked.
-- **Next: 6c, styling cleanup.** Start read-only, as 6b did: list each
-  candidate with where it is and what it would change, then the owner
-  picks (styling changes need the owner's go-ahead). Starting candidates
-  are in the 6c entry below.
+- **Status (2026-11-30).** 6c (styling cleanup) is merged to `main` in
+  PR #28 (`28f486a`); the owner checked it in a browser: good. This doc
+  update was made after the PR and is uncommitted; carry it onto the
+  next branch. The owner commits and pushes. Run `git status`
+  and `git log` first: a push to `main` deploys (docs included). `gh` is
+  installed and logged in; do not watch CI unless asked.
+- **What 6c did:** removed the unused `teal` token; page sections and
+  section grids use `gap-6` (was `gap-5` in five places); both delete
+  confirms use `gap-2`; headings are three tiers: page title
+  (`PageHeading`), panel title (`text-xl font-medium` on every drawer
+  title and `CardTitle`, Login/Register included and still h1), and label
+  (sidebar "Collections"). Both rules are in
+  `.github/copilot-instructions.md` (Styling). Left as is: the
+  `text-base md:text-sm` on the Condition select trigger (stops iPhone
+  zoom) and the Alert's stock vega look.
+- **6d and 6f done (2026-11-30)** on branch `name-query-state` (from
+  `main` at `28f486a`), uncommitted: 6d checked against the
+  code and marked done (98 backend tests and Ruff pass); 6f settled with
+  no code change and its rule added to the conventions file. Then the
+  mutation hooks were checked: their three shapes are now a conventions
+  rule, and `useCollections`' `createCollectionMutation` was renamed
+  `createMutation` to match the other hooks (type check, lint, format
+  check, and 93 UI tests pass).
+- **Next:** the cleanup items are done apart from the owner's hands-on
+  checks (item 6: keyboard pass, 200% zoom, phone menu, VoiceOver; item
+  16's phone check of the console placeholder) and the `npm audit`
+  items. Later: item 11, item 15, item 17.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,
   `DrawerFooterBar`, `PageHeading` (`src/components/`), `PageShell` and
   `SidebarFrame` (`src/app/`), `VideoGameCounts`
@@ -37,11 +53,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   combobox trigger's `aria-label`, and the calendar's `ref` and month/year
   focus ring. After any reinstall, re-apply them; tests catch two
   (`ref`, `aria-label`) but not the other two.
-- **What is verified.** Run by Claude on `repeated-styling` through
-  2026-11-23: 93 UI tests, lint, format check, type check, and build,
-  last after the `base-vega` reinstall and the local edits. The owner
-  checked the live site after #27 merged (2026-11-25): good.
-- **Later items:** 6f (name query state), item 11 (further collection
+- **What is verified.** Run by Claude on `styling-cleanup`
+  (2026-11-25): the 6a consistency check (prints nothing), type check,
+  build, lint, format check, and 93 UI tests. The owner checked #27 on
+  the live site (2026-11-25) and the 6c screens locally (2026-11-30):
+  good.
+- **Later items:** item 11 (further collection
   types, which also removes the lint exception), item 17 (shadcn
   `Sidebar`, deferred until after item 15's iPhone checks).
 - **Waiting on the owner:** the `npm audit` items (Known issues); whether
@@ -365,7 +382,8 @@ this order; everything else under "Next up" waits.
 1. **Done 2026-11-08 (PRs #19, #20).** Accessibility audit (6): findings
    and owner decisions are under item 6. Left for the owner: VoiceOver and
    the Simulator.
-2. Repeated styling (6b), then styling cleanup (6c).
+2. **Done 2026-11-30.** Repeated styling (6b, PR #27), then styling
+   cleanup (6c, `styling-cleanup`).
 3. **Done 2026-11-08 (PR #21).** Frontend hook consistency
    (6e): every query hook returns the standard shape (first commit,
    `f8bc31b`); then each feature's hooks moved into its `hooks/` folder and
@@ -748,7 +766,7 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
    (+ `CardAction` for Add) + `CardContent`, taking the shadcn card's look;
    the trash-can Delete collection button is `variant="destructive"
    size="icon"`; the shared page's grid got `items-start`. **6b is done.**
-6c. **Styling cleanup** (owner, 2026-10-31; after 6a and 6b). A styling
+6c. **Styling cleanup. Done 2026-11-30** on `styling-cleanup` (owner checked the changed screens in a browser). (owner, 2026-10-31; after 6a and 6b). A styling
    change, so the owner sets the scope first. Candidates: classes made
    redundant by the shadcn components (overrides that repeat a variant's own
    classes), one-off spacing, sizes, and text styles that differ between
@@ -769,6 +787,10 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
      pass.
    - Still open: the Alert's look under `base-vega` (padding, muted text
      for notices); a question of taste, not cleanup.
+   - **Checks, 2026-11-25 on `styling-cleanup`:** the 6a consistency
+     check prints nothing; type check, build, lint, format check, and 93
+     UI tests pass. The owner checked the changed screens in a browser
+     (2026-11-30): good.
    - Spacing that differs for no clear reason: **done 2026-11-25 on
      `styling-cleanup`:** the workspace, collection, search, and shared
      page sections and grids moved from `gap-5` to `gap-6`, matching
@@ -778,7 +800,12 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
    - **Done 2026-11-25 on `styling-cleanup`:** removed the unused `teal`
      token (`--teal` and `--color-teal` in `index.css`). Build, format
      check, and 93 UI tests pass.
-6d. **Backend consistency pass** (owner, 2026-10-31). The patterns are in
+6d. **Backend consistency pass. Done** (checked 2026-11-30: every
+   sub-item below is done; no `query()`, every dependency is an
+   `Annotated` alias, every request schema extends `RequestSchema`, the
+   video-game files are in `app/collections/video_games/` and
+   `features/video-games/api/`; 98 backend tests and Ruff pass)
+   (owner, 2026-10-31). The patterns are in
    `.github/copilot-instructions.md`, "Backend": `Annotated` dependency
    aliases, collection access through `permissions.py` dependencies, and
    `select()` only. Done 2026-10-31 on `add-share`: the aliases and
@@ -864,7 +891,15 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
    2026-11-02): the only one over it, in `CollectionWorkspace.tsx`, was
    fixed the same day (`CollectionBody` with early returns); nine two-`?`
    chains are within the limit.
-6f. **Name query state for its data** (owner, 2026-11-11; later). A caller
+6f. **Name query state for its data. Done 2026-11-30** on
+   `name-query-state` (owner): rename only when a component reads state
+   from two or more query hooks (`<data>Pending`, `<data>Failed`,
+   `<data>Error`); one-hook components keep the bare names. Rule in
+   `.github/copilot-instructions.md` (Frontend). A recheck found
+   `DeleteCollectionConfirm` is the only multi-hook reader (it already
+   renames), so no code changed; `VideoGameCollectionStats.tsx` no longer
+   reads state, and "callers keep the hook's names" was never written
+   down. History: (owner, 2026-11-11; later). A caller
    renames a query hook's state to say whose it is, as
    `DeleteCollectionConfirm` does (`isPending: linksPending`, `isError:
    linksFailed`, `statsPending`). Today every other caller keeps the bare

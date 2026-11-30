@@ -23,7 +23,7 @@ interface CreateCollectionDrawerProps {
 function CreateCollectionDrawer({
   renderTrigger,
 }: CreateCollectionDrawerProps) {
-  const { createCollectionMutation } = useCollections()
+  const { createMutation } = useCollections()
   const [isOpen, setIsOpen] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const form = useForm<CollectionNameFormValues>({
@@ -32,18 +32,18 @@ function CreateCollectionDrawer({
   })
 
   const open = () => {
-    createCollectionMutation.reset()
+    createMutation.reset()
     setIsOpen(true)
   }
 
   const close = () => {
     setIsOpen(false)
     form.reset()
-    createCollectionMutation.reset()
+    createMutation.reset()
   }
 
   const createCollection = ({ name }: CollectionNameFormValues) => {
-    createCollectionMutation.mutate(name, {
+    createMutation.mutate(name, {
       onSuccess: () => {
         form.reset()
         setIsOpen(false)
@@ -93,20 +93,15 @@ function CreateCollectionDrawer({
                   </Field>
                 )}
               />
-              {createCollectionMutation.error && (
+              {createMutation.error && (
                 <Alert variant="destructive">
                   <AlertDescription>
-                    {createCollectionMutation.error.message}
+                    {createMutation.error.message}
                   </AlertDescription>
                 </Alert>
               )}
-              <Button
-                type="submit"
-                disabled={createCollectionMutation.isPending}
-              >
-                {createCollectionMutation.isPending
-                  ? "Creating..."
-                  : "Create collection"}
+              <Button type="submit" disabled={createMutation.isPending}>
+                {createMutation.isPending ? "Creating..." : "Create collection"}
               </Button>
             </form>
           </DrawerBody>
