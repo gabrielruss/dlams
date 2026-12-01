@@ -306,6 +306,20 @@ cached copy.
   2026-11-02; every query hook follows it since 2026-11-07). The returned
   object loses TanStack's type narrowing, so guard `error.message` with
   `error &&`, not `isError &&`.
+- A component that reads loading or error state from two or more query
+  hooks renames each hook's state for its data: `<data>Pending`,
+  `<data>Failed`, `<data>Error` (`DeleteCollectionConfirm`: `statsPending`,
+  `linksPending`, `linksFailed`). A component that reads state from one
+  hook keeps the bare `isPending`, `isError`, and `error` (2026-11-30, plan
+  item 6f).
+- A mutation hook takes one of three shapes (2026-11-30). A hook that only
+  wraps one mutation returns it as is (`useLogin`); the caller names it
+  (`loginMutation`). A hook that returns more than one thing returns its
+  mutations by action, without the noun the hook's name already gives
+  (`useManageCollection`: `renameMutation`, `deleteMutation`;
+  `useCollections`: `createMutation`). A hook that owns a form or derives
+  state from its mutations returns plain fields instead (`useGameDrawerContent`:
+  `saveGame`, `isSaving`, `formError`; `useAdminUsers`: `pendingUserId`).
 - Mutations invalidate the affected keys in `onSuccess` (return the promise).
   Await invalidations so the mutation remains pending until affected views
   have refreshed. Changes to sharing or grants must invalidate both the
