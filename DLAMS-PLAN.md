@@ -53,8 +53,8 @@ never appended to. History lives in git and `docs/decisions.md`.
   the UI cannot show them yet. Then the routes (uncommitted):
   list, add, edit, and delete books, and `GET /authors`; text is trimmed
   and checked in the schemas (`RequiredText`, `BlankToNone` in
-  `app/schemas.py`; books only so far, the older routes still trim by
-  hand); 116 backend tests
+  `app/schemas.py`; collections, links, consoles, and games use them too,
+  2026-12-02); 118 backend tests
   and Ruff pass. Adding a book to a video-game collection gets a 409;
   adding a console or game to a book collection is not refused yet (ask
   the owner). Next step: books in search and on the share page.

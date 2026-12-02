@@ -5,7 +5,6 @@ from datetime import UTC, datetime, timedelta
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("SECRET_KEY", "test-only-secret")
 
-from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -129,16 +128,38 @@ class VideoGamesRouteTests(unittest.TestCase):
         self.assertEqual([item.id for item in listed], [game.id])
         self.assertEqual(listed[0].console_label, "xbox 360")
 
-    def test_blank_console_label_is_rejected(self) -> None:
-        with self.assertRaises(ValidationError):
-            GameCreate(
-                name="Game",
-                condition=VideoGameCondition.LOOSE,
-                console_label="",
-            )
-        with self.assertRaises(HTTPException) as raised:
-            self.add_game("   ")
-        self.assertEqual(raised.exception.status_code, 422)
+    def test_blank_text_is_rejected(self) -> None:
+        console = {"label": "PS2", "condition": "CIB"}
+        game = {
+            "name": "Game",
+            "condition": "CIB",
+            "console_label": "PS2",
+            "completed": False,
+        }
+        for schema, body, field in (
+            (ConsoleCreate, console, "label"),
+            (ConsoleUpdate, console, "label"),
+            (GameCreate, game, "name"),
+            (GameUpdate, game, "name"),
+            (GameCreate, game, "console_label"),
+            (GameUpdate, game, "console_label"),
+        ):
+            for value in ("", "   "):
+                with self.subTest(schema=schema.__name__, field=field, value=value):
+                    with self.assertRaises(ValidationError) as raised:
+                        schema.model_validate({**body, field: value})
+                    error = raised.exception.errors()[0]
+                    self.assertEqual(error["type"], "string_too_short")
+                    self.assertEqual(error["loc"], (field,))
+
+    def test_console_edition_is_trimmed_and_blank_is_none(self) -> None:
+        for schema in (ConsoleCreate, ConsoleUpdate):
+            for value, expected in ((" White ", "White"), ("  ", None), (None, None)):
+                with self.subTest(schema=schema.__name__, value=value):
+                    request = schema.model_validate(
+                        {"label": "PS2", "edition": value, "condition": "CIB"}
+                    )
+                    self.assertEqual(request.edition, expected)
 
     def test_last_played_cannot_be_in_the_future(self) -> None:
         today = datetime.now(UTC).date()

@@ -50,24 +50,17 @@ def get_or_create_label(
     owner_id: int,
     name: str,
 ) -> ConsoleLabel:
-    normalized_name = name.strip()
-    if not normalized_name:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Console label cannot be blank",
-        )
-
-    label = _find_owner_label(db, owner_id, normalized_name)
+    label = _find_owner_label(db, owner_id, name)
     if label is not None:
         return label
 
-    label = ConsoleLabel(user_id=owner_id, name=normalized_name)
+    label = ConsoleLabel(user_id=owner_id, name=name)
     db.add(label)
     try:
         db.flush()
     except IntegrityError:
         db.rollback()
-        label = _find_owner_label(db, owner_id, normalized_name)
+        label = _find_owner_label(db, owner_id, name)
         if label is None:
             raise
     return label

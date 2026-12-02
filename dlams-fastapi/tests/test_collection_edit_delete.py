@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.collections.permissions import get_writable_collection
 from app.collections.routes import delete_collection, update_collection
-from app.collections.schemas import CollectionUpdate
+from app.collections.schemas import CollectionCreate, CollectionUpdate
 from app.db import Base
 from app.main import app
 from app.models import (
@@ -93,11 +93,13 @@ class CollectionEditDeleteTests(unittest.TestCase):
         self.assertEqual(self.db.get(Collection, self.shelf.id).name, "Retro shelf")
 
     def test_a_blank_name_is_rejected(self) -> None:
-        with self.assertRaises(HTTPException) as raised:
-            update_collection(CollectionUpdate(name="   "), self.shelf, self.db)
+        for schema in (CollectionCreate, CollectionUpdate):
+            with self.subTest(schema=schema.__name__):
+                with self.assertRaises(ValidationError):
+                    schema(name="   ")
 
-        self.assertEqual(raised.exception.status_code, 422)
-        self.assertEqual(self.db.get(Collection, self.shelf.id).name, "Shelf")
+    def test_a_new_collections_name_is_trimmed(self) -> None:
+        self.assertEqual(CollectionCreate(name="  Shelf ").name, "Shelf")
 
     def test_a_rename_accepts_only_the_name(self) -> None:
         with self.assertRaises(ValidationError):

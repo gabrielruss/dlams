@@ -2,21 +2,22 @@
 
 from datetime import datetime
 from enum import Enum
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.collections.video_games.schemas import ConsoleResponse, GameResponse
 from app.models.collection import CollectionAccess, CollectionType
-from app.schemas import RequestSchema
+from app.schemas import BlankToNone, RequestSchema, RequiredText
 
 
 class CollectionCreate(RequestSchema):
-    name: str = Field(min_length=1, max_length=100)
+    name: RequiredText = Field(max_length=100)
     type: CollectionType = CollectionType.VIDEO_GAME
 
 
 class CollectionUpdate(RequestSchema):
-    name: str = Field(min_length=1, max_length=100)
+    name: RequiredText = Field(max_length=100)
 
 
 class CollectionResponse(BaseModel):
@@ -45,7 +46,7 @@ class CollectionListResponse(BaseModel):
 
 
 class LinkCreate(RequestSchema):
-    name: str | None = Field(default=None, max_length=50)
+    name: Annotated[str | None, Field(max_length=50), BlankToNone] = None
 
 
 class LinkResponse(BaseModel):

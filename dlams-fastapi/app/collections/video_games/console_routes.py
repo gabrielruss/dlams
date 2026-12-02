@@ -68,11 +68,10 @@ def create_console(
 ) -> ConsoleResponse:
     check_item_limit(db, collection)
     label = get_or_create_label(db, collection.owner_id, request.label)
-    edition = request.edition.strip() if request.edition else None
     console = Console(
         collection_id=collection.id,
         console_label_id=label.id,
-        edition=edition or None,
+        edition=request.edition,
         condition=request.condition.value,
     )
     db.add(console)
@@ -99,24 +98,17 @@ def update_console(
     console = _get_collection_console(db, collection, console_id)
 
     label = get_label(db, console.console_label_id)
-    new_name = request.label.strip()
-    if not new_name:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Console label cannot be blank",
-        )
-    if new_name != label.name:
-        new_label = get_or_create_label(db, collection.owner_id, new_name)
+    if request.label != label.name:
+        new_label = get_or_create_label(db, collection.owner_id, request.label)
         if new_label.id == label.id:
-            label.name = new_name
+            label.name = request.label
         else:
             console.console_label_id = new_label.id
             db.flush()
             delete_label_if_unused(db, label)
             label = new_label
 
-    edition = request.edition.strip() if request.edition else None
-    console.edition = edition or None
+    console.edition = request.edition
     console.condition = request.condition.value
     db.commit()
     db.refresh(console)

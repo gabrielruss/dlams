@@ -45,16 +45,6 @@ def _get_collection_game(db: Session, collection: Collection, game_id: int) -> G
     return game
 
 
-def _required_game_name(name: str) -> str:
-    stripped_name = name.strip()
-    if not stripped_name:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Game name cannot be blank",
-        )
-    return stripped_name
-
-
 def collection_games(db: Session, collection_id: int) -> list[GameResponse]:
     rows = db.execute(
         select(Game, ConsoleLabel)
@@ -75,13 +65,12 @@ def create_game(
     db: DbSessionDep,
 ) -> GameResponse:
     check_item_limit(db, collection)
-    name = _required_game_name(request.name)
     label = get_or_create_label(db, collection.owner_id, request.console_label)
 
     game = Game(
         collection_id=collection.id,
         console_label_id=label.id,
-        name=name,
+        name=request.name,
         condition=request.condition.value,
         last_played=request.last_played,
         completed=request.completed,
@@ -108,10 +97,9 @@ def update_game(
     db: DbSessionDep,
 ) -> GameResponse:
     game = _get_collection_game(db, collection, game_id)
-    name = _required_game_name(request.name)
     old_label_id = game.console_label_id
     label = get_or_create_label(db, collection.owner_id, request.console_label)
-    game.name = name
+    game.name = request.name
     game.condition = request.condition.value
     game.console_label_id = label.id
     game.last_played = request.last_played

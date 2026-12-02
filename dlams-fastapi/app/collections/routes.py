@@ -116,13 +116,7 @@ def update_collection(
     collection: WritableCollectionDep,
     db: DbSessionDep,
 ) -> CollectionResponse:
-    name = request.name.strip()
-    if not name:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Collection name cannot be blank",
-        )
-    collection.name = name
+    collection.name = request.name
     db.commit()
     db.refresh(collection)
     return _collection_response(collection, CollectionAccess.OWNER)
@@ -250,10 +244,9 @@ def create_link(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"A collection can have at most {MAX_LINKS_PER_COLLECTION} links",
         )
-    name = request.name.strip() if request.name else None
     link = CollectionLink(
         collection_id=collection.id,
-        name=name or None,
+        name=request.name,
         token=secrets.token_urlsafe(16),
     )
     db.add(link)
