@@ -177,12 +177,14 @@ users ─┬─< collections ─┬─< collection_grants >── users
 | --- | --- |
 | `users` | `username` (unique), bcrypt `hashed_password`, optional unique `email`, `role` (`user`/`admin`/`template`/`sandbox`, check constraint), `is_active`, `created_at`. |
 | `registration_invitations` | `token_hash` (unique), `created_by_id` (RESTRICT), `expires_at`, `redeemed_at`. |
-| `collections` | `owner_id` (CASCADE), `name`, `type` (check constraint; only `video_game`). |
+| `collections` | `owner_id` (CASCADE), `name`, `type` (check constraint; `video_game` or `book`). |
 | `collection_grants` | One row per (collection, user), unique: that user can read the collection. Cascades from both collection and user. |
 | `collection_links` | Read-only share links: `collection_id` (cascades), optional `name` (50), unique random `token` (128 bits), `created_at`. At most 5 per collection, enforced by the API. |
 | `console_labels` | Platform names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. Created from the console or game form; deleted when no console and no game uses them. |
 | `consoles` | One physical console: `collection_id` (CASCADE), required `console_label_id`, `edition`, `condition`. |
 | `games` | One owned game: `collection_id` (CASCADE), required `console_label_id`, `name`, `condition`, `last_played`, `completed`. |
+| `authors` | Author names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. |
+| `books` | One owned book: `collection_id` (CASCADE), required `author_id` (RESTRICT), `title`, `edition`, `format` (`Hardcover` or `Paperback`), `finished_reading`. |
 
 - `condition` is one of `Loose`, `CIB`, `New`, `Item & Box`.
 - Consoles and games reference a label with `RESTRICT`, which is why deleting
@@ -231,7 +233,8 @@ A collection has a `type`, and everything type-specific hangs off it.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
   its workspace and stats renderer there; the compiler flags a missing entry.
-- Only `video_game` exists; `book` is planned (plan item 11). Each item
+- `video_game` is complete; `book` has its tables but no routes or UI yet
+  (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 

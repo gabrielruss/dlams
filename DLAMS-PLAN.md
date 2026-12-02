@@ -45,8 +45,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   Done 2026-12-02 (uncommitted): each type's copy, delete, and item count
   are in `video_games/collection_data.py`, registered in
   `collections/collection_types.py`; `sandbox.py` and `delete_collection`
-  use the registry. 99 backend tests and Ruff pass. Next step: the books
-  backend (model and migration first).
+  use the registry. Then the books tables (uncommitted): `Author` and
+  `Book` (`models/books.py`), migration `c5e8b2f7d913`, and
+  `collections/books/` with the copy, delete, and count functions. 106
+  backend tests and Ruff pass; the migration ran up, down, and up on a
+  throwaway local Postgres. The API now accepts `book` collections, but
+  the UI cannot show them yet. Next step: the books and authors routes.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,
@@ -69,6 +73,7 @@ never appended to. History lives in git and `docs/decisions.md`.
   build, lint, format check, and 93 UI tests. The owner checked #27 on
   the live site (2026-11-25) and the 6c screens locally (2026-11-30):
   good.
+- **After books: tags** (item 18; owner, 2026-12-02; details to discuss).
 - **Later items:** item 11 (further collection
   types, which also removes the lint exception), item 17 (shadcn
   `Sidebar`, deferred until after item 15's iPhone checks).
@@ -1535,6 +1540,9 @@ is next, then the sharing UI, then search.
     item 15's iPhone checks. If done: `collapsible="offcanvas"` with a
     `SidebarTrigger` at every width, frame first, then the footer links as
     `SidebarMenuButton`, then (owner decides) the collection list.
+
+18. **Tags** (owner, 2026-12-02; the next feature after books, item 11).
+    Not designed; the owner will discuss the details first.
 
 ## Known issues
 

@@ -1,5 +1,6 @@
 """init for exporting all models"""
 
+from app.models.books import Author, Book, BookFormat
 from app.models.collection import (
     Collection,
     CollectionAccess,
@@ -16,6 +17,9 @@ from app.models.video_games import (
 )
 
 __all__ = [
+    "Author",
+    "Book",
+    "BookFormat",
     "Console",
     "Collection",
     "CollectionAccess",

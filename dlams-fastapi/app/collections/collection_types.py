@@ -3,6 +3,11 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
+from app.collections.books.collection_data import (
+    copy_book_collection,
+    count_books,
+    delete_books,
+)
 from app.collections.video_games.collection_data import (
     copy_video_game_collection,
     count_video_game_items,
@@ -23,5 +28,10 @@ collection_type_functions: dict[CollectionType, CollectionTypeFunctions] = {
         copy_collection=copy_video_game_collection,
         delete_items=delete_video_game_items,
         count_items=count_video_game_items,
+    ),
+    CollectionType.BOOK: CollectionTypeFunctions(
+        copy_collection=copy_book_collection,
+        delete_items=delete_books,
+        count_items=count_books,
     ),
 }

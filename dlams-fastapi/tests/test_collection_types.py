@@ -37,6 +37,12 @@ class CollectionTypeTests(unittest.TestCase):
         self.assertEqual(response.type, CollectionType.VIDEO_GAME)
         self.assertEqual(response.name, "Games")
 
+    def test_collection_creation_accepts_the_book_type(self) -> None:
+        request = CollectionCreate(name="Books", type="book")
+        response = create_collection(request, self.db, self.owner)
+
+        self.assertEqual(response.type, CollectionType.BOOK)
+
     def test_collection_creation_accepts_supported_type(self) -> None:
         request = CollectionCreate(name="Games", type="video_game")
 
@@ -44,7 +50,7 @@ class CollectionTypeTests(unittest.TestCase):
 
     def test_collection_creation_rejects_unknown_type(self) -> None:
         with self.assertRaises(ValidationError):
-            CollectionCreate(name="Books", type="book")
+            CollectionCreate(name="Shoes", type="shoe")
 
     def test_every_collection_type_has_its_functions(self) -> None:
         self.assertEqual(set(collection_type_functions), set(CollectionType))
@@ -54,7 +60,7 @@ class CollectionTypeTests(unittest.TestCase):
             Collection(
                 owner_id=self.owner.id,
                 name="Invalid",
-                type="book",
+                type="shoe",
             )
         )
 
