@@ -55,9 +55,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   and checked in the schemas (`RequiredText`, `BlankToNone` in
   `app/schemas.py`; collections, links, consoles, and games use them too,
   2026-12-02); 118 backend tests
-  and Ruff pass. Adding a book to a video-game collection gets a 409;
-  adding a console or game to a book collection is not refused yet (ask
-  the owner). Next step: books in search and on the share page.
+  and Ruff pass. Adding an item
+  to the wrong type of collection gets a 409 (`require_collection_type`;
+  119 tests). Books are in `GET /items`
+  (`books/items.py`): title, author, and edition are searched; 121
+  backend tests and Ruff pass. The UI does not know the `book` item type
+  yet. Next step: books on the share page.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,

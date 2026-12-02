@@ -65,6 +65,7 @@ class LinkListResponse(BaseModel):
 class ItemType(str, Enum):
     CONSOLE = "console"
     GAME = "game"
+    BOOK = "book"
 
 
 class ItemResponse(BaseModel):

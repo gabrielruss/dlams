@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("SECRET_KEY", "test-only-secret")
 
+from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -127,6 +128,18 @@ class VideoGamesRouteTests(unittest.TestCase):
         listed = list_games(self.collection, self.db).games
         self.assertEqual([item.id for item in listed], [game.id])
         self.assertEqual(listed[0].console_label, "xbox 360")
+
+    def test_consoles_and_games_are_refused_in_a_book_collection(self) -> None:
+        self.collection.type = "book"
+        self.db.commit()
+
+        for add_item in (self.add_console, self.add_game):
+            with self.subTest(add_item=add_item.__name__):
+                with self.assertRaises(HTTPException) as raised:
+                    add_item()
+                self.assertEqual(raised.exception.status_code, 409)
+        for model in (Console, Game, ConsoleLabel):
+            self.assertEqual(self.db.query(model).count(), 0)
 
     def test_blank_text_is_rejected(self) -> None:
         console = {"label": "PS2", "condition": "CIB"}

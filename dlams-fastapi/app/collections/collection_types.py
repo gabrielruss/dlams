@@ -1,6 +1,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.collections.books.collection_data import (
@@ -13,7 +14,7 @@ from app.collections.video_games.collection_data import (
     count_video_game_items,
     delete_video_game_items,
 )
-from app.models import CollectionType
+from app.models import Collection, CollectionType
 
 
 @dataclass(frozen=True)
@@ -35,3 +36,14 @@ collection_type_functions: dict[CollectionType, CollectionTypeFunctions] = {
         count_items=count_books,
     ),
 }
+
+
+def require_collection_type(
+    collection: Collection, collection_type: CollectionType
+) -> None:
+    """Refuse an item that does not belong in this type of collection."""
+    if collection.type != collection_type.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This item can't be added to this type of collection",
+        )

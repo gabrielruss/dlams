@@ -213,7 +213,7 @@ the edge).
 | Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
 | Authors | `GET /authors` (the signed-in user's authors) | signed-in |
 | Stats | `GET /collections/video-game-stats` | signed-in; owned and granted collections |
-| Items | `GET /items`: every console and game in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
+| Items | `GET /items`: every console, game, and book in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
 
 Handlers are grouped by module: `app/auth/` (`routes.py`, `admin_routes.py`,
 `utils.py`, `bootstrap_admin.py`) and `app/collections/` (`routes.py`,
@@ -235,7 +235,7 @@ A collection has a `type`, and everything type-specific hangs off it.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
   its workspace and stats renderer there; the compiler flags a missing entry.
-- `video_game` is complete; `book` has tables and routes, but no search,
+- `video_game` is complete; `book` has tables, routes, and search, but no
   share page, stats, or UI yet (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").

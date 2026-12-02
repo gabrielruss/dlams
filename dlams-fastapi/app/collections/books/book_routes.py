@@ -14,6 +14,7 @@ from app.collections.books.schemas import (
     BookResponse,
     BookUpdate,
 )
+from app.collections.collection_types import require_collection_type
 from app.collections.permissions import ReadableCollectionDep, WritableCollectionDep
 from app.models import Author, Book, BookFormat, Collection, CollectionType
 from app.utils import DbSessionDep
@@ -61,11 +62,7 @@ def create_book(
     collection: WritableCollectionDep,
     db: DbSessionDep,
 ) -> BookResponse:
-    if collection.type != CollectionType.BOOK.value:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Books can only be added to a book collection",
-        )
+    require_collection_type(collection, CollectionType.BOOK)
     check_item_limit(db, collection)
     author = get_or_create_author(db, collection.owner_id, request.author)
     book = Book(

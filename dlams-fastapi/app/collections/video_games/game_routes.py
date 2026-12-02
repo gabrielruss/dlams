@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.sandbox import check_item_limit
+from app.collections.collection_types import require_collection_type
 from app.collections.permissions import ReadableCollectionDep, WritableCollectionDep
 from app.collections.video_games.label_routes import (
     delete_label_if_unused,
@@ -15,7 +16,13 @@ from app.collections.video_games.schemas import (
     GameResponse,
     GameUpdate,
 )
-from app.models import Collection, ConsoleLabel, Game, VideoGameCondition
+from app.models import (
+    Collection,
+    CollectionType,
+    ConsoleLabel,
+    Game,
+    VideoGameCondition,
+)
 from app.utils import DbSessionDep
 
 games_router = APIRouter(prefix="/collections/{collection_id}", tags=["video games"])
@@ -64,6 +71,7 @@ def create_game(
     collection: WritableCollectionDep,
     db: DbSessionDep,
 ) -> GameResponse:
+    require_collection_type(collection, CollectionType.VIDEO_GAME)
     check_item_limit(db, collection)
     label = get_or_create_label(db, collection.owner_id, request.console_label)
 
