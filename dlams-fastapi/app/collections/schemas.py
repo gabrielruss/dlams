@@ -83,6 +83,20 @@ class ItemListResponse(BaseModel):
     items: list[ItemResponse]
 
 
+class ItemCount(BaseModel):
+    type: ItemType
+    count: int
+
+
+class CollectionItemCounts(BaseModel):
+    collection_id: int
+    counts: list[ItemCount]
+
+
+class CollectionItemCountsListResponse(BaseModel):
+    collections: list[CollectionItemCounts]
+
+
 class SharedCollectionResponse(BaseModel):
     name: str
     type: CollectionType

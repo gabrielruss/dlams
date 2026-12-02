@@ -1,9 +1,11 @@
 from collections.abc import Sequence
 
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.collections.books.author_routes import get_or_create_author
+from app.collections.item_counts import count_by_collection
+from app.collections.schemas import ItemType
 from app.models import Author, Book
 
 
@@ -47,12 +49,9 @@ def delete_books(db: Session, collection_ids: Sequence[int]) -> None:
         )
 
 
-def count_books(db: Session, collection_ids: Sequence[int]) -> int:
-    return (
-        db.scalar(
-            select(func.count())
-            .select_from(Book)
-            .where(Book.collection_id.in_(collection_ids))
-        )
-        or 0
-    )
+def count_books(
+    db: Session, collection_ids: Sequence[int]
+) -> dict[ItemType, dict[int, int]]:
+    return {
+        ItemType.BOOK: count_by_collection(db, Book.collection_id, collection_ids),
+    }

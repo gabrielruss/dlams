@@ -179,8 +179,9 @@ def check_item_limit(db: Session, collection: Collection) -> None:
         select(Collection.id).where(Collection.owner_id == owner.id)
     ).all()
     item_count = sum(
-        type_functions.count_items(db, collection_ids)
+        sum(item_counts.values())
         for type_functions in collection_type_functions.values()
+        for item_counts in type_functions.count_items(db, collection_ids).values()
     )
     if item_count >= MAX_SANDBOX_ITEMS:
         raise HTTPException(

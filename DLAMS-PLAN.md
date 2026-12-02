@@ -61,7 +61,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   (`books/items.py`): title, author, and edition are searched; 121
   backend tests and Ruff pass. The UI does not know the `book` item type
   yet. `GET /shared/{token}` sends
-  `books` too (122 tests). Next step: book counts.
+  `books` too (122 tests). Counts: `GET
+  /collections/item-counts` covers every type through the registry's
+  `count_items` (127 tests). The UI still uses
+  `/collections/video-game-stats`; remove it once the sidebar and the
+  delete confirm have moved. The books backend is done. Next step: the
+  UI data layer.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,

@@ -1,8 +1,10 @@
 from collections.abc import Sequence
 
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
+from app.collections.item_counts import count_by_collection
+from app.collections.schemas import ItemType
 from app.collections.video_games.label_routes import get_or_create_label
 from app.models import Console, ConsoleLabel, Game
 
@@ -74,21 +76,12 @@ def delete_video_game_items(db: Session, collection_ids: Sequence[int]) -> None:
         )
 
 
-def count_video_game_items(db: Session, collection_ids: Sequence[int]) -> int:
-    consoles = (
-        db.scalar(
-            select(func.count())
-            .select_from(Console)
-            .where(Console.collection_id.in_(collection_ids))
-        )
-        or 0
-    )
-    games = (
-        db.scalar(
-            select(func.count())
-            .select_from(Game)
-            .where(Game.collection_id.in_(collection_ids))
-        )
-        or 0
-    )
-    return consoles + games
+def count_video_game_items(
+    db: Session, collection_ids: Sequence[int]
+) -> dict[ItemType, dict[int, int]]:
+    return {
+        ItemType.CONSOLE: count_by_collection(
+            db, Console.collection_id, collection_ids
+        ),
+        ItemType.GAME: count_by_collection(db, Game.collection_id, collection_ids),
+    }

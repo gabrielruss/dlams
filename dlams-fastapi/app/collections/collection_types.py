@@ -9,6 +9,7 @@ from app.collections.books.collection_data import (
     count_books,
     delete_books,
 )
+from app.collections.schemas import ItemType
 from app.collections.video_games.collection_data import (
     copy_video_game_collection,
     count_video_game_items,
@@ -21,7 +22,7 @@ from app.models import Collection, CollectionType
 class CollectionTypeFunctions:
     copy_collection: Callable[[Session, int, int, int], None]
     delete_items: Callable[[Session, Sequence[int]], None]
-    count_items: Callable[[Session, Sequence[int]], int]
+    count_items: Callable[[Session, Sequence[int]], dict[ItemType, dict[int, int]]]
 
 
 collection_type_functions: dict[CollectionType, CollectionTypeFunctions] = {
