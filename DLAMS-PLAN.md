@@ -50,7 +50,14 @@ never appended to. History lives in git and `docs/decisions.md`.
   `collections/books/` with the copy, delete, and count functions. 106
   backend tests and Ruff pass; the migration ran up, down, and up on a
   throwaway local Postgres. The API now accepts `book` collections, but
-  the UI cannot show them yet. Next step: the books and authors routes.
+  the UI cannot show them yet. Then the routes (uncommitted):
+  list, add, edit, and delete books, and `GET /authors`; text is trimmed
+  and checked in the schemas (`RequiredText`, `BlankToNone` in
+  `app/schemas.py`; books only so far, the older routes still trim by
+  hand); 116 backend tests
+  and Ruff pass. Adding a book to a video-game collection gets a 409;
+  adding a console or game to a book collection is not refused yet (ask
+  the owner). Next step: books in search and on the share page.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,

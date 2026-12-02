@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from sqlalchemy import delete, exists, func, select
 from sqlalchemy.orm import Session
 
-from app.collections.books.authors import get_or_create_author
+from app.collections.books.author_routes import get_or_create_author
 from app.models import Author, Book
 
 

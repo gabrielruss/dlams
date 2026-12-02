@@ -15,7 +15,7 @@ from app.auth.sandbox import (
     create_sandbox_user,
     delete_sandbox_user,
 )
-from app.collections.books.authors import get_or_create_author
+from app.collections.books.author_routes import get_or_create_author
 from app.collections.routes import delete_collection
 from app.db import Base
 from app.models import Author, Book, Collection, User, UserRole
@@ -75,12 +75,6 @@ class BookCollectionDataTests(unittest.TestCase):
         self.assertEqual(
             self.author_names(self.template.id), ["Frank Herbert", "Robert Jordan"]
         )
-
-    def test_a_blank_author_is_refused(self) -> None:
-        with self.assertRaises(HTTPException) as raised:
-            get_or_create_author(self.db, self.template.id, "  ")
-
-        self.assertEqual(raised.exception.status_code, 422)
 
     def test_a_sandbox_gets_its_own_copy_of_the_books(self) -> None:
         sandbox_user = create_sandbox_user(self.db)

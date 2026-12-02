@@ -12,6 +12,7 @@ from app.auth.schemas import (
     LoginRequest,
     RegisterRequest,
 )
+from app.collections.books.schemas import BookCreate, BookUpdate
 from app.collections.schemas import (
     CollectionCreate,
     CollectionUpdate,
@@ -35,6 +36,14 @@ game_body = {
     "completed": False,
 }
 
+book_body = {
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "edition": None,
+    "format": "Paperback",
+    "finished_reading": None,
+}
+
 valid_request_bodies: list[tuple[type[BaseModel], dict]] = [
     (LoginRequest, {"username": "test-user", "password": "secret"}),
     (
@@ -51,6 +60,8 @@ valid_request_bodies: list[tuple[type[BaseModel], dict]] = [
     (ConsoleUpdate, console_body),
     (GameCreate, game_body),
     (GameUpdate, game_body),
+    (BookCreate, book_body),
+    (BookUpdate, book_body),
 ]
 
 

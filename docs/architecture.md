@@ -210,6 +210,8 @@ the edge).
 | Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, and games; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
 | Video games | `/collections/{id}/consoles` and `/games` (list, create, update, delete) | read: owner or shared; write: owner |
 | Console labels | `GET /console-labels` (the signed-in user's labels) | signed-in |
+| Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
+| Authors | `GET /authors` (the signed-in user's authors) | signed-in |
 | Stats | `GET /collections/video-game-stats` | signed-in; owned and granted collections |
 | Items | `GET /items`: every console and game in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
 
@@ -233,8 +235,8 @@ A collection has a `type`, and everything type-specific hangs off it.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
   its workspace and stats renderer there; the compiler flags a missing entry.
-- `video_game` is complete; `book` has its tables but no routes or UI yet
-  (plan item 11). Each item
+- `video_game` is complete; `book` has tables and routes, but no search,
+  share page, stats, or UI yet (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 
