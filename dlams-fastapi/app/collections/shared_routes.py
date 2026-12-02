@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
+from app.collections.books.book_routes import collection_books
 from app.collections.schemas import SharedCollectionResponse
 from app.collections.video_games.console_routes import collection_consoles
 from app.collections.video_games.game_routes import collection_games
@@ -29,4 +30,5 @@ def read_shared_collection(token: str, db: DbSessionDep) -> SharedCollectionResp
         type=CollectionType(collection.type),
         consoles=collection_consoles(db, collection.id),
         games=collection_games(db, collection.id),
+        books=collection_books(db, collection.id),
     )

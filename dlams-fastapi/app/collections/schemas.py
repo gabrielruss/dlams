@@ -6,6 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.collections.books.schemas import BookResponse
 from app.collections.video_games.schemas import ConsoleResponse, GameResponse
 from app.models.collection import CollectionAccess, CollectionType
 from app.schemas import BlankToNone, RequestSchema, RequiredText
@@ -87,3 +88,4 @@ class SharedCollectionResponse(BaseModel):
     type: CollectionType
     consoles: list[ConsoleResponse]
     games: list[GameResponse]
+    books: list[BookResponse]

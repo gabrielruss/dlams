@@ -60,7 +60,8 @@ never appended to. History lives in git and `docs/decisions.md`.
   119 tests). Books are in `GET /items`
   (`books/items.py`): title, author, and edition are searched; 121
   backend tests and Ruff pass. The UI does not know the `book` item type
-  yet. Next step: books on the share page.
+  yet. `GET /shared/{token}` sends
+  `books` too (122 tests). Next step: book counts.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,

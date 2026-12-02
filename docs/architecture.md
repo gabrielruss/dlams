@@ -207,7 +207,7 @@ the edge).
 | Edit and delete collections | `PUT /collections/{id}` (rename; body `name` only), `DELETE /collections/{id}` (also deletes its consoles, games, grants, and share links, then any of the owner's console labels nothing else uses) | collection owner, sandboxes included; a grant reader gets 403 |
 | Sharing | `GET`, `POST` (by username), `DELETE` under `/collections/{id}/grants` | collection owner; never a sandbox (no UI yet) |
 | Share links | `GET`, `POST` (optional `name`), `DELETE /{link_id}` under `/collections/{id}/links` | collection owner, sandboxes included |
-| Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, and games; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
+| Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, games, and books; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
 | Video games | `/collections/{id}/consoles` and `/games` (list, create, update, delete) | read: owner or shared; write: owner |
 | Console labels | `GET /console-labels` (the signed-in user's labels) | signed-in |
 | Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
@@ -235,8 +235,8 @@ A collection has a `type`, and everything type-specific hangs off it.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
   its workspace and stats renderer there; the compiler flags a missing entry.
-- `video_game` is complete; `book` has tables, routes, and search, but no
-  share page, stats, or UI yet (plan item 11). Each item
+- `video_game` is complete; `book` has tables, routes, search, and share
+  link data, but no stats or UI yet (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 

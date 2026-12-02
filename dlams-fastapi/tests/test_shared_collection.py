@@ -8,6 +8,8 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.collections.books.book_routes import create_book
+from app.collections.books.schemas import BookCreate
 from app.collections.routes import create_link, delete_link
 from app.collections.schemas import LinkCreate
 from app.collections.shared_routes import read_shared_collection
@@ -67,6 +69,31 @@ class SharedCollectionTests(unittest.TestCase):
         self.assertEqual([game.name for game in shared.games], ["Halo 3"])
         self.assertEqual([console.label for console in shared.consoles], ["Xbox 360"])
 
+    def test_a_link_shows_the_books_in_its_collection_only(self) -> None:
+        library, private_library = (
+            Collection(owner_id=self.owner.id, name=name, type="book")
+            for name in ("Library", "Private library")
+        )
+        self.db.add_all([library, private_library])
+        self.db.commit()
+        for collection, title in ((library, "Dune"), (private_library, "Secret book")):
+            create_book(
+                BookCreate(title=title, author="Frank Herbert", format="Paperback"),
+                collection,
+                self.db,
+            )
+        link = self.share(library)
+
+        shared = read_shared_collection(link.token, self.db)
+
+        self.assertEqual(shared.type.value, "book")
+        self.assertEqual(
+            [(book.title, book.author) for book in shared.books],
+            [("Dune", "Frank Herbert")],
+        )
+        self.assertEqual(shared.consoles, [])
+        self.assertEqual(shared.games, [])
+
     def test_an_unknown_or_deleted_link_is_no_longer_active(self) -> None:
         link = self.share(self.shelf)
         delete_link(link.id, self.shelf, self.db)
@@ -86,7 +113,7 @@ class SharedCollectionTests(unittest.TestCase):
         shared = read_shared_collection(link.token, self.db)
 
         self.assertEqual(
-            set(shared.model_dump()), {"name", "type", "consoles", "games"}
+            set(shared.model_dump()), {"name", "type", "consoles", "games", "books"}
         )
 
 
