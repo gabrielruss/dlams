@@ -1,0 +1,27 @@
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from app.collections.video_games.collection_data import (
+    copy_video_game_collection,
+    count_video_game_items,
+    delete_video_game_items,
+)
+from app.models import CollectionType
+
+
+@dataclass(frozen=True)
+class CollectionTypeFunctions:
+    copy_collection: Callable[[Session, int, int, int], None]
+    delete_items: Callable[[Session, Sequence[int]], None]
+    count_items: Callable[[Session, Sequence[int]], int]
+
+
+collection_type_functions: dict[CollectionType, CollectionTypeFunctions] = {
+    CollectionType.VIDEO_GAME: CollectionTypeFunctions(
+        copy_collection=copy_video_game_collection,
+        delete_items=delete_video_game_items,
+        count_items=count_video_game_items,
+    ),
+}

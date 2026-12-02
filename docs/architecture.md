@@ -231,8 +231,9 @@ A collection has a `type`, and everything type-specific hangs off it.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
   its workspace and stats renderer there; the compiler flags a missing entry.
-- Only `video_game` exists. The shared-fields and inheritance strategy for
-  further types is an open question in the plan.
+- Only `video_game` exists; `book` is planned (plan item 11). Each item
+  type is its own table with no shared base table (`docs/decisions.md`,
+  "Each item type has its own table").
 
 ## Frontend layout
 

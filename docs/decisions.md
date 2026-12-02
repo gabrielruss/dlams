@@ -471,6 +471,21 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   labels; labels per collection with inline create) that were tried in the dev
   stack and dropped.
 
+### Each item type has its own table — 2026-11-30
+- Every item type (consoles, games, and next books) is its own table with
+  its own `collection_id`. There is no shared base item table and no ORM
+  inheritance. Code that spans types (search, delete counts, stats) builds
+  a type-neutral shape when it reads, one query per item type, as `GET
+  /items` already does.
+- Reason: item types share almost nothing beyond `id` and `collection_id`
+  (a book has an author and a format; a game has a console and a last
+  played date; even `condition` uses video-game terms). Plain models are
+  the simplest SQLAlchemy setup, and the pattern is the one consoles and
+  games already use (owner).
+- Chosen over joined-table inheritance (a join on every item query for
+  little shared data) and single-table inheritance (one wide table of
+  mostly null columns).
+
 ### Categories, collections, and item types — 2026-10-05
 - A **collection** is a user-owned container, separate from the category
   taxonomy. Broad categories (Video Games, Books, Shoes, Music) contain item
@@ -479,8 +494,8 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   by a database check constraint, and UI rendering dispatches on it through
   typed registries so a new type must register its workspace and stats
   renderer (2026-10-08).
-- **Open:** database and ORM inheritance strategy and the shared item name
-  (see the plan's open questions).
+- ~~**Open:** database and ORM inheritance strategy and the shared item name.~~
+  Settled 2026-11-30: "Each item type has its own table".
 
 ### Video-game rules — 2026-10-05
 - **Console records** represent physical devices: a console label (for

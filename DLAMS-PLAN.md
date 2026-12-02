@@ -34,10 +34,21 @@ never appended to. History lives in git and `docs/decisions.md`.
   rule, and `useCollections`' `createCollectionMutation` was renamed
   `createMutation` to match the other hooks (type check, lint, format
   check, and 93 UI tests pass).
-- **Next:** the cleanup items are done apart from the owner's hands-on
-  checks (item 6: keyboard pass, 200% zoom, phone menu, VoiceOver; item
-  16's phone check of the console placeholder) and the `npm audit`
-  items. Later: item 11, item 15, item 17.
+- **Housekeeping (2026-11-30):** 8a, 8b, and 8d marked done (built and
+  live); the stale "style update follow-ups" Known issue removed; the
+  iPhone zoom entry notes the Condition select's `text-base md:text-sm`.
+- **Next: item 11, books** (owner, 2026-11-30). Settled: each item type
+  has its own table (`docs/decisions.md`); the sandbox template copies
+  book collections too; book fields settled (item 11), with authors
+  working like console labels. Branch `book-collections` (from `main` at
+  `a3e8ffd`); its first commit is the housekeeping and these doc updates.
+  Done 2026-12-02 (uncommitted): each type's copy, delete, and item count
+  are in `video_games/collection_data.py`, registered in
+  `collections/collection_types.py`; `sandbox.py` and `delete_collection`
+  use the registry. 99 backend tests and Ruff pass. Next step: the books
+  backend (model and migration first).
+  Owner's hands-on checks (item 6, phone checks) and the `npm audit`
+  items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,
   `DrawerFooterBar`, `PageHeading` (`src/components/`), `PageShell` and
   `SidebarFrame` (`src/app/`), `VideoGameCounts`
@@ -1111,7 +1122,7 @@ is next, then the sharing UI, then search.
       only clearing the cookie. The demo notice now says the visitor can't
       get back after signing out or 30 minutes, and links keep working for
       7 days. 15 sandbox tests.
-8a. **Search** (owner wants it "pretty quickly", 2026-10-28; designed
+8a. **Search. Done** (built and live; marked 2026-11-30) (owner wants it "pretty quickly", 2026-10-28; designed
    2026-10-31, ready to build). Decisions are the owner's, 2026-10-31
    (`docs/decisions.md`, "Search covers your own collections, and share
    links").
@@ -1257,7 +1268,8 @@ is next, then the sharing UI, then search.
      tests that type a query and assert on what is listed, on both pages,
      plus axe checks; backend tests for the endpoint (owned collections
      only, no other user's items, the type-neutral shape).
-8b. **Edit and delete collections** (owner, 2026-10-31). Today a
+8b. **Edit and delete collections. Done** (built and live; marked
+   2026-11-30) (owner, 2026-10-31). Today a
    collection can only be created: the API has no update or delete route
    and the UI has no control for either. Owner only (`WritableCollectionDep`),
    sandboxes included for their own. Edit is a rename (the type stays
@@ -1310,7 +1322,8 @@ is next, then the sharing UI, then search.
    registry does. After a delete the first remaining collection is
    selected. 5 tests in `EditCollectionDrawer.test.tsx`
    (rename, blank name, counted delete, keep, axe).
-8d. **View an item before editing it** (owner, 2026-11-03; high priority,
+8d. **View an item before editing it. Done** (built and live; marked
+   2026-11-30; the open note at its end stays open) (owner, 2026-11-03; high priority,
    right after 8b). Opening an item (a row click, a search result, or
    `?item=`) should show its details read-only first, with an Edit action
    to switch to the form, instead of opening straight into edit mode.
@@ -1409,7 +1422,24 @@ is next, then the sharing UI, then search.
    cover deactivated accounts, and add a rate limit), owners inviting people,
    contributor (edit) access for shared users, a "keep this account" resume
    link for sandboxes, and "last opened" on share links.
-11. **Further item types**, after the shared-fields question is settled. As
+11. **Further item types. Started 2026-11-30 with books** (owner). The
+    shared-fields question is settled: each item type has its own table
+    (`docs/decisions.md`). The sandbox template copies every collection
+    the template account has, books included, as it copies video games
+    (owner, 2026-11-30). Book fields (owner, 2026-11-30): `title` (text,
+    required, 200), `author` (required; an owner-scoped `authors` table
+    that works like console labels: picked or added in a combobox,
+    matched without case, created on save, dropped once no book uses it),
+    `edition` (text, optional, 100; the cover or printing), `format`
+    (`Hardcover` or `Paperback`, required), `finished_reading` (date,
+    optional, no future dates). No `condition` for now. Steps, one layer
+    at a time: the per-type copier (copies authors per owner, as labels
+    are); backend (`books` model and migration,
+    `book` in the `collections.type` check, `app/collections/books/`);
+    UI (`features/books/`, registered in `collectionWorkspaceResolver.ts`);
+    then the type-neutral counts and stats below. Later (owner): a series
+    name for books in a set (Wheel of Time: The Eye of the World, ...).
+    Earlier notes: as
     the first step, split the sandbox template copy (`_copy_template` in
     `dlams-fastapi/app/auth/sandbox.py`) into one copier per collection type,
     registered by type like `collectionWorkspaceResolver.ts` in the UI. Move
@@ -1508,12 +1538,6 @@ is next, then the sharing UI, then search.
 
 ## Known issues
 
-- Style update follow-ups (2026-11-23, not yet seen in a browser):
-  every `components/ui` file matches the `base-vega` registry apart from
-  the four logged local edits. Buttons, inputs, the select, and the
-  console combobox are 36px and `rounded-md`; the sidebar's selected
-  collection keeps `border-0` (the button has a border on every side);
-  the 8 icons before button text have `data-icon="inline-start"`.
 - On a phone, the admin users table scrolls sideways inside its bordered box,
   and the Make template and Deactivate buttons are in the last column, so an admin
   swipes right to reach them. Checked by reading the code on 2026-10-23, not
@@ -1532,7 +1556,9 @@ is next, then the sharing UI, then search.
   `text-sm`. A game's Edit focuses its name field, so it zooms at once.
   shadcn's `Input` uses `text-base md:text-sm`, so converting these forms
   (item 6a) should fix it. Converted 2026-11-06; not yet checked on an
-  iPhone or in the Simulator.
+  iPhone or in the Simulator. The Condition select's trigger keeps
+  `text-base md:text-sm` for the same reason (vega's trigger is
+  `text-sm`; rechecked 2026-11-25, item 6c).
 - The deploy runs `git pull origin main`, not the commit CI passed, so two
   pushes close together can deploy the second before its CI finishes.
 - Backups stay on the Pi (decided 2026-10-15): a nightly dump runs at 03:15
@@ -1573,9 +1599,6 @@ is next, then the sharing UI, then search.
 
 ## Open questions
 
-- What fields are shared by every item type, and how should type-specific
-  metadata be modeled? Compare schema options before choosing an inheritance
-  strategy, and choose stable names for categories and item types.
 - What should deleting a user do to the collections, consoles, and games
   they own, and to invitations they issued? Decide before building item 9a
   (admins delete users, planned 2026-10-31); backups exist only on the Pi,
