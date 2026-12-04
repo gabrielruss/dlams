@@ -10,11 +10,29 @@ import { Drawer, DrawerContent } from "@/components/ui/drawer"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
-  collectionNameSchema,
-  type CollectionNameFormValues,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  createCollectionSchema,
+  type CreateCollectionFormValues,
 } from "@/features/collections/schemas"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
+import {
+  type CollectionType,
+  collectionTypeNames,
+  collectionTypes,
+  defaultCollectionType,
+} from "@/types/collections"
 import useCollections from "./hooks/useCollections"
+
+const collectionTypeItems = collectionTypes.map((type) => ({
+  label: collectionTypeNames[type],
+  value: type,
+}))
 
 interface CreateCollectionDrawerProps {
   renderTrigger: (open: () => void) => ReactNode
@@ -26,9 +44,9 @@ function CreateCollectionDrawer({
   const { createMutation } = useCollections()
   const [isOpen, setIsOpen] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const form = useForm<CollectionNameFormValues>({
-    resolver: zodResolver(collectionNameSchema),
-    defaultValues: { name: "" },
+  const form = useForm<CreateCollectionFormValues>({
+    resolver: zodResolver(createCollectionSchema),
+    defaultValues: { name: "", type: defaultCollectionType },
   })
 
   const open = () => {
@@ -42,8 +60,8 @@ function CreateCollectionDrawer({
     createMutation.reset()
   }
 
-  const createCollection = ({ name }: CollectionNameFormValues) => {
-    createMutation.mutate(name, {
+  const createCollection = (values: CreateCollectionFormValues) => {
+    createMutation.mutate(values, {
       onSuccess: () => {
         form.reset()
         setIsOpen(false)
@@ -87,6 +105,43 @@ function CreateCollectionDrawer({
                       id="create-collection-name"
                       aria-invalid={fieldState.invalid}
                     />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="type"
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="create-collection-type">
+                      Type
+                    </FieldLabel>
+                    <Select
+                      items={collectionTypeItems}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={(type: CollectionType | null) => {
+                        if (type) field.onChange(type)
+                      }}
+                    >
+                      <SelectTrigger
+                        id="create-collection-type"
+                        className="w-full text-base md:text-sm"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent alignItemWithTrigger={false}>
+                        {collectionTypeItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

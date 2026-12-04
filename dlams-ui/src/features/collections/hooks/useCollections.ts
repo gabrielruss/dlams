@@ -9,7 +9,7 @@ import {
 } from "@/features/collections/api/collections"
 import { itemCountKeys } from "@/lib/api/itemCounts"
 import { COLLECTION_PARAM, ITEM_PARAM, SEARCH_PARAM } from "@/lib/urlParams"
-import { defaultCollectionType } from "@/types/collections"
+import type { CollectionCreate } from "@/types/collections"
 
 function useCollections() {
   const queryClient = useQueryClient()
@@ -79,8 +79,7 @@ function useCollections() {
   }
 
   const createMutation = useMutation({
-    mutationFn: (name: string) =>
-      collectionsApi.create({ name, type: defaultCollectionType }),
+    mutationFn: (data: CollectionCreate) => collectionsApi.create(data),
     onSuccess: async (collection) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: collectionKeys.lists() }),

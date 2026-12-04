@@ -1,6 +1,6 @@
 # DLAMS architecture
 
-Last updated: 2026-11-06
+Last updated: 2026-12-03
 
 How the system is put together right now. For status and next steps see
 [`DLAMS-PLAN.md`](../DLAMS-PLAN.md); for why things are this way see
@@ -221,8 +221,10 @@ Handlers are grouped by module: `app/auth/` (`routes.py`, `admin_routes.py`,
 `item_routes.py`, `shared_routes.py`, `permissions.py`, `schemas.py`, and
 one package per collection type: `video_games/` with `console_routes.py`,
 `game_routes.py`, `label_routes.py` (console labels, used by both),
-`stats_routes.py`, `schemas.py`, and `items.py`, the type's part of `GET
-/items`). Lists load each row's label in the same query. Routers are registered
+`stats_routes.py` (unused by the UI; to be deleted), `schemas.py`, and
+`items.py`, the type's part of `GET /items`; `books/` with
+`book_routes.py`, `author_routes.py`, `schemas.py`, and `items.py`; each
+has a `collection_data.py`, below). `item_count_routes.py` is shared. Lists load each row's label in the same query. Routers are registered
 in `app/main.py`.
 
 ## Collection types
@@ -230,14 +232,17 @@ in `app/main.py`.
 A collection has a `type`, and everything type-specific hangs off it.
 
 - **Backend:** a type's routes, schemas, and search items live in its own
-  package under `app/collections/` (`video_games/`); its models stay in
+  package under `app/collections/` (`video_games/`, `books/`); its models stay in
   `app/models/`, where Alembic finds every table. The type is constrained in
-  the database.
+  the database. `collection_types.py` maps each type to its copy, delete,
+  and count functions (in the type's `collection_data.py`), and a test fails
+  if a type is missing.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
   workspace component through a typed registry. Adding a type means adding
-  its workspace and stats renderer there; the compiler flags a missing entry.
-- `video_game` is complete; `book` has tables, routes, search, and share
-  link data, and counts, but no UI yet (plan item 11). Each item
+  its workspace there; the compiler flags a missing entry.
+- `video_game` is complete; `book` has its whole API, and its UI can create
+  a collection and list its books, but not add, open, edit, delete, or
+  share-page them yet (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 
@@ -262,6 +267,8 @@ dlams-ui/src/
                              hooks/ and api/ folders, types.ts, schemas.ts
                              (only the parts it needs)
     admin/                   user management table, hook, API, types
+    books/                   workspace, list, hooks; api/ has books and
+                             authors; types.ts
     auth/                    invite drawer, invitation hook, login and
                              register schemas
     collections/             navigation, workspace dispatch, stats, the Create,
@@ -275,11 +282,13 @@ dlams-ui/src/
   components/                shared components only
     ListRow.tsx              the item row every type and search use;
                              ItemActions.tsx and ItemDetailRows.tsx beside it
+    CollectionNotices.tsx    demo and read-only notices, for every type
     DrawerTitleBar.tsx       drawer title and Close; DrawerBody.tsx and
                              DrawerFooterBar.tsx beside it; PageHeading.tsx
     ui/                      shadcn/ui primitives, base-vega style (alert,
                              button, calendar, card, drawer, field, ...)
-  lib/api/                   fetch client, auth, and items (shared resources)
+  lib/api/                   fetch client, auth, items, and item counts (shared
+                             resources)
   lib/                       queryClient, permissions, dates, routes (app
                              paths), urlParams, utils
   types/                     shared TypeScript types (user, auth,
@@ -293,7 +302,7 @@ code never imports `features/` or `app/`, and a feature never imports
 `app/` or another feature. ESLint's `no-restricted-imports` enforces it
 (`dlams-ui/eslint.config.js`). The one exception is the `collections/`
 files that pick each collection type's pieces, which import
-`video-games/` until plan item 11.
+`video-games/` and `books/`.
 
 Forms open in right-side drawers. Every drawer has the same layout: a
 header with the title and Close only; item actions (Delete, with its trash icon)
@@ -315,9 +324,8 @@ bar with a menu button that opens the same contents in a left drawer
 AT MY STUFF" logo (`components/BrandLogo.tsx`): behind the card on wide screens
 and above it on phones. Both fitted components share the
 `hooks/useFitOnResize.ts` hook; the
-app font is Fira Code and brand colors `teal` and `red` are theme tokens in
-`index.css` (`red` marks the selected collection and the logo D; `teal` is
-unused). The access badge on each sidebar row is a black pill with white text.
+app font is Fira Code and the brand color `red` is a theme token in
+`index.css` (it marks the selected collection and the logo D). The access badge on each sidebar row is a black pill with white text.
 Styling is Tailwind with shadcn/ui; the owner's styling pass is complete, so
 styling changes need approval (see the conventions file for the rule).
 

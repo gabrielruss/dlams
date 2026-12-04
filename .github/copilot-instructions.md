@@ -243,8 +243,7 @@ cached copy.
   `dlams-ui/eslint.config.js`; a new feature or collection type goes in its
   `features` list. The one allowed exception is
   `collectionTypeDispatchFiles`: the `collections/` files that pick each
-  collection type's pieces may import `video-games/`, until plan item 11
-  makes them type-neutral. Import across folders with `@/` paths; the rule
+  collection type's pieces may import `video-games/` and `books/`. Import across folders with `@/` paths; the rule
   matches `@/` imports only.
 - When repeated component styles emerge across several instances, extract
   them into a reusable component when the behavior and semantics are also

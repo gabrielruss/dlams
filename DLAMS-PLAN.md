@@ -1,105 +1,79 @@
 # DLAMS plan
 
-Last updated: 2026-11-30
+Last updated: 2026-12-03
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). For the full history up to
 2026-10-09, see [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-11-30)
+## Where we left off (2026-12-03)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-11-30).** 6c (styling cleanup) is merged to `main` in
-  PR #28 (`28f486a`); the owner checked it in a browser: good. This doc
-  update was made after the PR and is uncommitted; carry it onto the
-  next branch. The owner commits and pushes. Run `git status`
-  and `git log` first: a push to `main` deploys (docs included). `gh` is
-  installed and logged in; do not watch CI unless asked.
-- **What 6c did:** removed the unused `teal` token; page sections and
-  section grids use `gap-6` (was `gap-5` in five places); both delete
-  confirms use `gap-2`; headings are three tiers: page title
-  (`PageHeading`), panel title (`text-xl font-medium` on every drawer
-  title and `CardTitle`, Login/Register included and still h1), and label
-  (sidebar "Collections"). Both rules are in
-  `.github/copilot-instructions.md` (Styling). Left as is: the
-  `text-base md:text-sm` on the Condition select trigger (stops iPhone
-  zoom) and the Alert's stock vega look.
-- **6d and 6f done (2026-11-30)** on branch `name-query-state` (from
-  `main` at `28f486a`), uncommitted: 6d checked against the
-  code and marked done (98 backend tests and Ruff pass); 6f settled with
-  no code change and its rule added to the conventions file. Then the
-  mutation hooks were checked: their three shapes are now a conventions
-  rule, and `useCollections`' `createCollectionMutation` was renamed
-  `createMutation` to match the other hooks (type check, lint, format
-  check, and 93 UI tests pass).
-- **Housekeeping (2026-11-30):** 8a, 8b, and 8d marked done (built and
-  live); the stale "style update follow-ups" Known issue removed; the
-  iPhone zoom entry notes the Condition select's `text-base md:text-sm`.
-- **Next: item 11, books** (owner, 2026-11-30). Settled: each item type
-  has its own table (`docs/decisions.md`); the sandbox template copies
-  book collections too; book fields settled (item 11), with authors
-  working like console labels. Branch `book-collections` (from `main` at
-  `a3e8ffd`); its first commit is the housekeeping and these doc updates.
-  Done 2026-12-02 (uncommitted): each type's copy, delete, and item count
-  are in `video_games/collection_data.py`, registered in
-  `collections/collection_types.py`; `sandbox.py` and `delete_collection`
-  use the registry. Then the books tables (uncommitted): `Author` and
-  `Book` (`models/books.py`), migration `c5e8b2f7d913`, and
-  `collections/books/` with the copy, delete, and count functions. 106
-  backend tests and Ruff pass; the migration ran up, down, and up on a
-  throwaway local Postgres. The API now accepts `book` collections, but
-  the UI cannot show them yet. Then the routes (uncommitted):
-  list, add, edit, and delete books, and `GET /authors`; text is trimmed
-  and checked in the schemas (`RequiredText`, `BlankToNone` in
-  `app/schemas.py`; collections, links, consoles, and games use them too,
-  2026-12-02); 118 backend tests
-  and Ruff pass. Adding an item
-  to the wrong type of collection gets a 409 (`require_collection_type`;
-  119 tests). Books are in `GET /items`
-  (`books/items.py`): title, author, and edition are searched; 121
-  backend tests and Ruff pass. The UI does not know the `book` item type
-  yet. `GET /shared/{token}` sends
-  `books` too (122 tests). Counts: `GET
-  /collections/item-counts` covers every type through the registry's
-  `count_items` (127 tests). The sidebar and the delete confirm use it
-  (`useCollectionItemCounts`, `countText`, `Intl.ListFormat`;
-  `describeContents` is gone; 93 UI tests, 127 backend tests; not yet
-  seen in a browser). Step 2, in a separate, later merge: delete the old
-  `/collections/video-game-stats` route, its schemas and tests, and the
-  unused UI files (`videoGameStats.ts`, `useVideoGameCollectionStats.ts`,
-  `VideoGameCollectionStats.tsx`, its type). The books backend is done.
-  UI data layer done 2026-12-03 (`features/books/`: types, API modules,
-  `useBooks`, `useAuthors`, `invalidateBookCollection`; nothing on screen
-  uses it yet). Next step: creating a book collection in the UI.
-  Owner's hands-on checks (item 6, phone checks) and the `npm audit`
-  items still wait.
-- **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,
-  `DrawerFooterBar`, `PageHeading` (`src/components/`), `PageShell` and
-  `SidebarFrame` (`src/app/`), `VideoGameCounts`
-  (`features/video-games/`); every notice and error is a shadcn `Alert`
-  (`role="note"` for static notices); the Consoles and Games boxes are
-  `Card`s; destructive buttons use `variant="destructive"`; icons before
-  button text have `data-icon="inline-start"`. Then the style moved to
-  `base-vega` (`docs/decisions.md`, "shadcn style is `base-vega`"):
-  `base-nova` was too small and `base-luma`'s borderless grey fields
-  failed the 3:1 field-edge contrast. Every `components/ui` file matches
-  the `base-vega` registry apart from the four logged local edits
-  (`.github/copilot-instructions.md`): the drawer's `100svh`, the
-  combobox trigger's `aria-label`, and the calendar's `ref` and month/year
-  focus ring. After any reinstall, re-apply them; tests catch two
-  (`ref`, `aria-label`) but not the other two.
-- **What is verified.** Run by Claude on `styling-cleanup`
-  (2026-11-25): the 6a consistency check (prints nothing), type check,
-  build, lint, format check, and 93 UI tests. The owner checked #27 on
-  the live site (2026-11-25) and the 6c screens locally (2026-11-30):
-  good.
-- **After books: tags** (item 18; owner, 2026-12-02; details to discuss).
-- **Later items:** item 11 (further collection
-  types, which also removes the lint exception), item 17 (shadcn
-  `Sidebar`, deferred until after item 15's iPhone checks).
-- **Waiting on the owner:** the `npm audit` items (Known issues); whether
+- **Status (2026-12-03).** Books (item 11) are being built on branch
+  `book-collections`; PR #30 is open, not merged. The last commit is
+  `4268416`. Uncommitted: the book collection screens (the last bullet
+  under "Books: done") and these doc updates. Run `git status` and `git
+  log` first: the owner commits, pushes, and merges, and a push to `main`
+  deploys (docs included). `gh` is installed and logged in; do not watch
+  CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was checked
+  and marked done).
+- **Next step: the book drawer** (add, view, edit, delete), after the owner
+  has looked at the book collection screens in a browser. Ask first: it is
+  a visible UI change. Follow the game drawer: `GameManager`,
+  `GameDrawerContent`, `GameForm`, `GameDetails`,
+  `useGameDrawerContent`, and a form schema. `LastPlayedPicker`,
+  `ConditionSelect`, and `ConsoleLabelCombobox` live in
+  `features/video-games/`, and books cannot import them (lint). Books need
+  the same date picker and combobox, so ask the owner whether to move them
+  to `components/` as shared pieces.
+- **After the drawer:**
+  1. Search: a book result opens its collection but not a drawer yet
+     (`?item=book-<id>` needs the drawer).
+  2. Share page (`app/pages/SharedCollection.tsx`): a shared book
+     collection shows empty Consoles and Games boxes. The API already
+     sends `books`; the UI's `SharedCollection` type does not have it.
+  3. In a separate, later merge, so open tabs do not break: delete the old
+     `/collections/video-game-stats` route, its schemas and tests, and the
+     unused UI files (`videoGameStats.ts`,
+     `useVideoGameCollectionStats.ts`, `VideoGameCollectionStats.tsx`, its
+     type). `VideoGameCounts` stays; the share page uses it.
+  4. Once books are merged: restructure the docs (item 19).
+  5. Then tags (item 18; the owner will discuss the details first).
+- **Books: done** (all on `book-collections`):
+  - Registry: `collections/collection_types.py` maps each `CollectionType`
+    to its copy, delete, and count functions; `sandbox.py`,
+    `delete_collection`, and the counts use it. A test fails if a type is
+    missing.
+  - Tables `authors` and `books`, migration `c5e8b2f7d913`. Routes for
+    books and `GET /authors`. An item in the wrong type of collection gets
+    a 409 (`require_collection_type`).
+  - `RequiredText` and `BlankToNone` (`app/schemas.py`) trim and check text
+    in the schemas, for every collection, link, and item.
+  - `GET /items` and `GET /shared/{token}` include books. `GET
+    /collections/item-counts` covers every type; the sidebar and the
+    delete confirm use it (`useCollectionItemCounts`, `countText`).
+  - UI data layer in `features/books/`: types, API modules, `useBooks`,
+    `useAuthors`, `invalidateBookCollection`.
+  - Screens: a Type select in the Create collection form, a read-only book
+    list (`BooksWorkspace`, `BookList`), and `CollectionNotices`
+    (`components/`), shared with the video-game workspace.
+- **What is verified.** Run by Claude: 98 UI tests, lint, format check,
+  type check, and build (2026-12-03, on the uncommitted tree); 127 backend
+  tests and Ruff (2026-12-02; no backend change since). The migration ran
+  up, down, and up on a throwaway local Postgres (2026-12-02). Not yet:
+  any of books in a browser or against a running API, including the
+  sidebar counts, the delete confirm, and the moved notices.
+- **Before merging #30:** take a database backup; the API container runs
+  the migration on startup. Downgrading it deletes book collections.
+- **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
+  after item 15's iPhone checks), item 12 (images), and the rest of "Next
+  up". The lint exception (`collectionTypeDispatchFiles`, now 3 files)
+  stays until those files stop importing the types' features.
+- **Waiting on the owner:** the hands-on checks (item 6: keyboard, 200%
+  zoom, phone menu, VoiceOver; the phone checks in Known issues and item
+  16); the `npm audit` items (Known issues); whether
   to add a line saying Claude creates the branch to the conventions file.
 - **Local test data:** the local account `delete-me` has two collections,
   one console, and one game added by the Playwright pass. Demo sandboxes
@@ -1474,10 +1448,8 @@ is next, then the sharing UI, then search.
     per owner, not per collection (owner, 2026-10-29).
     Other places that assume video games today, to revisit together when
     the new type is built (owner, 2026-11-03: decide then, not before):
-    the delete-collection confirm's counts (`DeleteCollectionConfirm`
-    reads `useVideoGameCollectionStats`; a type-neutral stats endpoint
-    with counts per item type, shared with the stats area 10c, is the
-    likely answer), the searchable fields written in both Python and
+    the delete-collection confirm's counts (done 2026-12-02: `GET
+    /collections/item-counts`), the searchable fields written in both Python and
     TypeScript (item 8a), and each type's drawer content component and
     hook (item 8d).
 12. **Item images** (owner, 2026-10-31; important, lower priority for now).
@@ -1564,6 +1536,25 @@ is next, then the sharing UI, then search.
 
 18. **Tags** (owner, 2026-12-02; the next feature after books, item 11).
     Not designed; the owner will discuss the details first.
+
+19. **Restructure the docs** (owner, 2026-12-04; after books are merged,
+    on its own branch, docs only). Reading every doc at the start of a
+    session takes about 250 KB (roughly 60,000 tokens), mostly history.
+    Nothing is deleted; history moves to files read only when needed.
+    1. Trim this file to "Where we left off", the open "Next up" items,
+       Known issues, and Open questions; move finished items, the
+       milestone, the interview checkpoint, and old verification baselines
+       to `docs/archive/plan-history.md`.
+    2. Move superseded entries and long "tried and dropped" notes from
+       `docs/decisions.md` to `docs/archive/decisions-history.md`.
+    3. Move the finished cutover runbook and old logs in
+       `.private/ops-notes.md` to a history section or a second private
+       file.
+    4. Change the reading order in `CLAUDE.md`: always the plan and the
+       conventions file; architecture and decisions when the work needs
+       them; the deployment README when running the app; archives only
+       for history.
+    Target: a session start of about 15,000 to 20,000 tokens.
 
 ## Known issues
 

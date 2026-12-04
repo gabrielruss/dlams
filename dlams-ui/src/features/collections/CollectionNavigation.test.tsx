@@ -63,6 +63,29 @@ describe("creating a collection", () => {
     )
   })
 
+  it("creates a book collection when Books is picked", async () => {
+    const requests = signInWithNoCollections()
+
+    const { user, drawer } = await openCreateDrawer()
+    within(drawer).getByLabelText("Collection name").focus()
+    await user.keyboard("Library")
+    within(drawer).getByRole("combobox", { name: "Type" }).focus()
+    await user.keyboard("{Enter}")
+    await screen.findByRole("option", { name: "Books", hidden: true })
+    await user.keyboard("{ArrowDown}{Enter}")
+    await waitFor(() =>
+      expect(
+        within(drawer).getByRole("combobox", { name: "Type" }),
+      ).toHaveTextContent("Books"),
+    )
+    within(drawer).getByRole("button", { name: "Create collection" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(requests.createdBody).toEqual({ name: "Library", type: "book" }),
+    )
+  })
+
   it("opens from the empty collection area as well as the sidebar", async () => {
     signInWithNoCollections()
 

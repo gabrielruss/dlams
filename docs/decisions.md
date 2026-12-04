@@ -471,6 +471,22 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   labels; labels per collection with inline create) that were tried in the dev
   stack and dropped.
 
+### One counts endpoint for every collection type — 2026-12-02
+- `GET /collections/item-counts` returns each collection's count per item
+  type, through the per-type registry. It replaces
+  `/collections/video-game-stats`, which is deleted in a later merge so
+  that tabs already open keep working.
+- Reason: about seven types are expected; a stats endpoint per type would
+  add an endpoint and a branch in the delete confirm each time.
+
+### Request schemas trim and check text — 2026-12-02
+- `RequiredText` and `BlankToNone` in `app/schemas.py` replace the trimming
+  and blank checks six places did by hand. Usernames, passwords, and
+  invitation codes are not trimmed.
+- Reason: the rule sits beside the field, so a route cannot skip it
+  (creating a collection did), and the UI can show the error under its
+  field.
+
 ### Each item type has its own table — 2026-11-30
 - Every item type (consoles, games, and next books) is its own table with
   its own `collection_id`. There is no shared base item table and no ORM

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react"
 
 import type { Collection, CollectionType } from "@/types/collections"
+import BooksWorkspace from "@/features/books/BooksWorkspace"
 import VideoGamesWorkspace from "@/features/video-games/VideoGamesWorkspace"
 import { collectionTypes } from "@/types/collections"
 
@@ -15,6 +16,7 @@ const collectionWorkspaces: Record<
   CollectionWorkspaceComponent
 > = {
   video_game: VideoGamesWorkspace,
+  book: BooksWorkspace,
 }
 
 function isCollectionType(type: string): type is CollectionType {

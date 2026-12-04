@@ -1,9 +1,10 @@
 export type CollectionAccess = "owner" | "view-only"
-export const collectionTypes = ["video_game"] as const
+export const collectionTypes = ["video_game", "book"] as const
 export type CollectionType = (typeof collectionTypes)[number]
 export const defaultCollectionType = collectionTypes[0]
 export const collectionTypeNames: Record<CollectionType, string> = {
   video_game: "Video games",
+  book: "Books",
 }
 
 export interface CollectionCreate {
