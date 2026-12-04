@@ -29,7 +29,11 @@ never appended to. History lives in git and `docs/decisions.md`.
   `maxLength` as props); lint, format check, build, and 98 UI tests pass.
   Then `ConditionSelect` became `components/OptionSelect.tsx`, a select
   over any fixed list (`options` prop), for the book Format field; the
-  same checks pass.
+  same checks pass. Drawer layer 1 done (2026-12-04, not used by any
+  screen yet): `bookFormSchema` in `features/books/schemas.ts` and
+  `useBookDrawerContent`, copied from the game versions. Next, layer 2:
+  `BookForm`, `BookDetails`, `BookDrawerContent`, a `BookManager` with
+  Add book, rows that open the drawer, and integration tests.
 - **After the drawer:**
   1. Search: a book result opens its collection but not a drawer yet
      (`?item=book-<id>` needs the drawer).
