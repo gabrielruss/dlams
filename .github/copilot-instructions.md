@@ -308,7 +308,7 @@ cached copy.
   `error &&`, not `isError &&`.
 - A component that reads loading or error state from two or more query
   hooks renames each hook's state for its data: `<data>Pending`,
-  `<data>Failed`, `<data>Error` (`DeleteCollectionConfirm`: `statsPending`,
+  `<data>Failed`, `<data>Error` (`DeleteCollectionConfirm`: `itemCountsPending`,
   `linksPending`, `linksFailed`). A component that reads state from one
   hook keeps the bare `isPending`, `isError`, and `error` (2026-11-30, plan
   item 6f).

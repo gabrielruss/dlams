@@ -58,8 +58,8 @@ function signInWithItems(ownedItems: OwnedItem[] = items) {
         ],
       }),
     ),
-    http.get(`${api}/collections/video-game-stats`, () =>
-      HttpResponse.json({ stats: [] }),
+    http.get(`${api}/collections/item-counts`, () =>
+      HttpResponse.json({ collections: [] }),
     ),
     http.get(`${api}/collections/:id/consoles`, () =>
       HttpResponse.json({ consoles: [] }),

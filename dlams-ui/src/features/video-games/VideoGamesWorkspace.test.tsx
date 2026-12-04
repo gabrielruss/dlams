@@ -28,9 +28,17 @@ function signInWithCollection(access: CollectionAccess) {
         ],
       }),
     ),
-    http.get(`${api}/collections/video-game-stats`, () =>
+    http.get(`${api}/collections/item-counts`, () =>
       HttpResponse.json({
-        stats: [{ collection_id: 1, game_count: 1, console_count: 1 }],
+        collections: [
+          {
+            collection_id: 1,
+            counts: [
+              { type: "game", count: 1 },
+              { type: "console", count: 1 },
+            ],
+          },
+        ],
       }),
     ),
     http.get(`${api}/collections/1/consoles`, () =>

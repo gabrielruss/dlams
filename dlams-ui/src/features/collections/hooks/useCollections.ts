@@ -7,7 +7,7 @@ import {
   collectionListQueryOptions,
   collectionsApi,
 } from "@/features/collections/api/collections"
-import { videoGameStatsKeys } from "@/features/video-games/api/videoGameStats"
+import { itemCountKeys } from "@/lib/api/itemCounts"
 import { COLLECTION_PARAM, ITEM_PARAM, SEARCH_PARAM } from "@/lib/urlParams"
 import { defaultCollectionType } from "@/types/collections"
 
@@ -84,7 +84,7 @@ function useCollections() {
     onSuccess: async (collection) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: collectionKeys.lists() }),
-        queryClient.invalidateQueries({ queryKey: videoGameStatsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: itemCountKeys.all }),
       ])
       setSelectedCollectionId(collection.id)
     },

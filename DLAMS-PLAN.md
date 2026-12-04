@@ -63,9 +63,13 @@ never appended to. History lives in git and `docs/decisions.md`.
   yet. `GET /shared/{token}` sends
   `books` too (122 tests). Counts: `GET
   /collections/item-counts` covers every type through the registry's
-  `count_items` (127 tests). The UI still uses
-  `/collections/video-game-stats`; remove it once the sidebar and the
-  delete confirm have moved. The books backend is done. Next step: the
+  `count_items` (127 tests). The sidebar and the delete confirm use it
+  (`useCollectionItemCounts`, `countText`, `Intl.ListFormat`;
+  `describeContents` is gone; 93 UI tests, 127 backend tests; not yet
+  seen in a browser). Step 2, in a separate, later merge: delete the old
+  `/collections/video-game-stats` route, its schemas and tests, and the
+  unused UI files (`videoGameStats.ts`, `useVideoGameCollectionStats.ts`,
+  `VideoGameCollectionStats.tsx`, its type). The books backend is done. Next step: the
   UI data layer.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
@@ -928,9 +932,8 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
    from two or more query hooks (`<data>Pending`, `<data>Failed`,
    `<data>Error`); one-hook components keep the bare names. Rule in
    `.github/copilot-instructions.md` (Frontend). A recheck found
-   `DeleteCollectionConfirm` is the only multi-hook reader (it already
-   renames), so no code changed; `VideoGameCollectionStats.tsx` no longer
-   reads state, and "callers keep the hook's names" was never written
+   `DeleteCollectionConfirm` is the only multi-hook reader (it already renames), so no code changed; `VideoGameCollectionStats.tsx`
+   reads state from one hook, and "callers keep the hook's names" was never written
    down. History: (owner, 2026-11-11; later). A caller
    renames a query hook's state to say whose it is, as
    `DeleteCollectionConfirm` does (`isPending: linksPending`, `isError:

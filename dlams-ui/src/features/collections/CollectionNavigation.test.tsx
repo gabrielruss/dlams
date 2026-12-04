@@ -19,8 +19,8 @@ function signInWithNoCollections() {
     http.get(`${api}/collections`, () =>
       HttpResponse.json({ collections: [] }),
     ),
-    http.get(`${api}/collections/video-game-stats`, () =>
-      HttpResponse.json({ stats: [] }),
+    http.get(`${api}/collections/item-counts`, () =>
+      HttpResponse.json({ collections: [] }),
     ),
     http.post(`${api}/collections`, async ({ request }) => {
       requests.createdBody = await request.json()

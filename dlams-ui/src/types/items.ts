@@ -1,4 +1,4 @@
-export const itemTypes = ["console", "game"] as const
+export const itemTypes = ["console", "game", "book"] as const
 
 export type ItemType = (typeof itemTypes)[number]
 
@@ -12,6 +12,16 @@ export interface OwnedItem {
   details: string[]
 }
 
+export interface ItemCount {
+  type: ItemType
+  count: number
+}
+
+export interface CollectionItemCounts {
+  collection_id: number
+  counts: ItemCount[]
+}
+
 export interface CountNames {
   one: string
   many: string
@@ -20,4 +30,5 @@ export interface CountNames {
 export const itemTypeNames: Record<ItemType, CountNames> = {
   console: { one: "console", many: "consoles" },
   game: { one: "game", many: "games" },
+  book: { one: "book", many: "books" },
 }

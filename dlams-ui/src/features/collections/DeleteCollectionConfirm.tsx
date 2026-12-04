@@ -1,9 +1,9 @@
-import useVideoGameCollectionStats from "@/features/video-games/hooks/useVideoGameCollectionStats"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { Collection } from "@/types/collections"
 import { itemTypeNames, type CountNames } from "@/types/items"
-import { describeContents } from "./describeContents"
+import { countText } from "./countText"
+import useCollectionItemCounts from "./hooks/useCollectionItemCounts"
 import useCollectionLinks from "./hooks/useCollectionLinks"
 
 const shareLinkNames: CountNames = { one: "share link", many: "share links" }
@@ -35,24 +35,26 @@ function DeleteCollectionConfirm({
   onDelete,
   onKeep,
 }: DeleteCollectionConfirmProps) {
-  const { collectionStats, isPending: statsPending } =
-    useVideoGameCollectionStats(collection.id)
+  const { collectionItemCounts, isPending: itemCountsPending } =
+    useCollectionItemCounts(collection.id)
   const {
     links,
     isPending: linksPending,
     isError: linksFailed,
   } = useCollectionLinks(collection.id)
-  const isCounting = statsPending || linksPending
-  const countsLoaded = collectionStats !== undefined && !linksFailed
+  const isCounting = itemCountsPending || linksPending
+  const countsLoaded = collectionItemCounts !== undefined && !linksFailed
 
-  const contents = describeContents([
-    {
-      count: collectionStats?.console_count ?? 0,
-      names: itemTypeNames.console,
-    },
-    { count: collectionStats?.game_count ?? 0, names: itemTypeNames.game },
-    { count: links.length, names: shareLinkNames },
-  ])
+  const itemCounts = collectionItemCounts ?? []
+  const countTexts = itemCounts
+    .filter(({ count }) => count > 0)
+    .map(({ type, count }) => countText(count, itemTypeNames[type]))
+
+  if (links.length > 0) {
+    countTexts.push(countText(links.length, shareLinkNames))
+  }
+
+  const contents = new Intl.ListFormat("en").format(countTexts)
 
   return (
     <div className="flex flex-col gap-2 rounded-md border p-3">

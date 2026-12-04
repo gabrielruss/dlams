@@ -80,8 +80,8 @@ def count_video_game_items(
     db: Session, collection_ids: Sequence[int]
 ) -> dict[ItemType, dict[int, int]]:
     return {
+        ItemType.GAME: count_by_collection(db, Game.collection_id, collection_ids),
         ItemType.CONSOLE: count_by_collection(
             db, Console.collection_id, collection_ids
         ),
-        ItemType.GAME: count_by_collection(db, Game.collection_id, collection_ids),
     }

@@ -4,7 +4,7 @@ import { consoleKeys } from "@/features/video-games/api/consoles"
 import { consoleLabelKeys } from "@/features/video-games/api/consoleLabels"
 import { gameKeys } from "@/features/video-games/api/games"
 import { itemKeys } from "@/lib/api/items"
-import { videoGameStatsKeys } from "@/features/video-games/api/videoGameStats"
+import { itemCountKeys } from "@/lib/api/itemCounts"
 
 export async function invalidateVideoGameCollection(
   queryClient: QueryClient,
@@ -18,7 +18,7 @@ export async function invalidateVideoGameCollection(
       queryKey: gameKeys.list(collectionId),
     }),
     queryClient.invalidateQueries({
-      queryKey: videoGameStatsKeys.all,
+      queryKey: itemCountKeys.all,
     }),
     queryClient.invalidateQueries({
       queryKey: consoleLabelKeys.all,
