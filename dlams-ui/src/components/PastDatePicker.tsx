@@ -12,7 +12,7 @@ import { parseISO } from "date-fns"
 
 import { isoDateToMonthDayYear, localDateToIsoDate } from "@/lib/dates"
 
-interface LastPlayedPickerProps {
+interface PastDatePickerProps {
   id: string
   labelId: string
   value: string
@@ -20,13 +20,13 @@ interface LastPlayedPickerProps {
   invalid?: boolean
 }
 
-function LastPlayedPicker({
+function PastDatePicker({
   id,
   labelId,
   value,
   onChange,
   invalid,
-}: LastPlayedPickerProps) {
+}: PastDatePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const selectedDate = value ? parseISO(value) : undefined
   const today = new Date()
@@ -86,4 +86,4 @@ function LastPlayedPicker({
   )
 }
 
-export default LastPlayedPicker
+export default PastDatePicker

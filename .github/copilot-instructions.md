@@ -248,6 +248,15 @@ cached copy.
 - When repeated component styles emerge across several instances, extract
   them into a reusable component when the behavior and semantics are also
   shared. Avoid premature abstraction for one-off or merely similar styling.
+- A new control whose behavior has nothing to do with one collection type
+  (a date picker, a pick-or-add field, a select over a fixed list) is built
+  generic from the start: it goes in `src/components/`, is named for what it
+  does (`PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`), and takes its type-specific
+  text and limits as props (placeholder, empty message, `maxLength`). Every
+  collection type ends up needing these controls, so the abstraction is not
+  hasty. This covers generic behavior only; a component that knows a type's
+  data (`GameDetails`, `ConsoleList`) stays in its feature (owner,
+  2026-12-04).
 - API layer: one small shared transport client that throws on non-2xx, with
   endpoint functions in per-resource modules (auth, collections, consoles,
   games). Do not grow one catch-all API file.

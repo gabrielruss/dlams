@@ -283,6 +283,9 @@ dlams-ui/src/
     ListRow.tsx              the item row every type and search use;
                              ItemActions.tsx and ItemDetailRows.tsx beside it
     CollectionNotices.tsx    demo and read-only notices, for every type
+    PastDatePicker.tsx       form controls every type can use;
+                             PickOrAddCombobox.tsx and OptionSelect.tsx
+                             beside it
     DrawerTitleBar.tsx       drawer title and Close; DrawerBody.tsx and
                              DrawerFooterBar.tsx beside it; PageHeading.tsx
     ui/                      shadcn/ui primitives, base-vega style (alert,

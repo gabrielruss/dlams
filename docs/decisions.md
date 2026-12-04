@@ -532,6 +532,17 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 
 ## Code and UI conventions
 
+### Generic controls are built generic from the start — 2026-12-04
+- A control whose behavior is not tied to one collection type lives in
+  `src/components/`, is named for what it does, and takes its
+  type-specific text and limits as props. `LastPlayedPicker` became
+  `PastDatePicker` and `ConsoleLabelCombobox` became `PickOrAddCombobox`
+  when books needed them.
+- Reason: about seven collection types are expected, and each needs the
+  same few controls. A control first built inside one type's feature
+  cannot be imported by another (the lint rule), so it has to be moved
+  and renamed later anyway.
+
 ### The UI writes the text for API validation errors — 2026-11-15
 - A 422's `detail` is parsed into field issues: the field from `loc`, and
   text the UI writes from the error's `type` and `ctx` ("Must be 200

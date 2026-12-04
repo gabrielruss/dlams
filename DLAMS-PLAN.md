@@ -19,15 +19,17 @@ never appended to. History lives in git and `docs/decisions.md`.
   deploys (docs included). `gh` is installed and logged in; do not watch
   CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was checked
   and marked done).
-- **Next step: the book drawer** (add, view, edit, delete), after the owner
-  has looked at the book collection screens in a browser. Ask first: it is
-  a visible UI change. Follow the game drawer: `GameManager`,
+- **Next step: the book drawer** (add, view, edit, delete). The owner
+  checked the book collection screens in a browser on 2026-12-04 and
+  approved them, and gave the go-ahead for the drawer. Follow the game drawer: `GameManager`,
   `GameDrawerContent`, `GameForm`, `GameDetails`,
-  `useGameDrawerContent`, and a form schema. `LastPlayedPicker`,
-  `ConditionSelect`, and `ConsoleLabelCombobox` live in
-  `features/video-games/`, and books cannot import them (lint). Books need
-  the same date picker and combobox, so ask the owner whether to move them
-  to `components/` as shared pieces.
+  `useGameDrawerContent`, and a form schema. Done first (2026-12-04,
+  owner-approved): `LastPlayedPicker` and `ConsoleLabelCombobox` moved to
+  `components/` as `PastDatePicker` and `PickOrAddCombobox` (text and
+  `maxLength` as props); lint, format check, build, and 98 UI tests pass.
+  Then `ConditionSelect` became `components/OptionSelect.tsx`, a select
+  over any fixed list (`options` prop), for the book Format field; the
+  same checks pass.
 - **After the drawer:**
   1. Search: a book result opens its collection but not a drawer yet
      (`?item=book-<id>` needs the drawer).
@@ -62,9 +64,8 @@ never appended to. History lives in git and `docs/decisions.md`.
 - **What is verified.** Run by Claude: 98 UI tests, lint, format check,
   type check, and build (2026-12-03, on the uncommitted tree); 127 backend
   tests and Ruff (2026-12-02; no backend change since). The migration ran
-  up, down, and up on a throwaway local Postgres (2026-12-02). Not yet:
-  any of books in a browser or against a running API, including the
-  sidebar counts, the delete confirm, and the moved notices.
+  up, down, and up on a throwaway local Postgres (2026-12-02). The owner
+  checked the book collection screens in a browser (2026-12-04): good.
 - **Before merging #30:** take a database backup; the API container runs
   the migration on startup. Downgrading it deletes book collections.
 - **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
