@@ -17,7 +17,7 @@ never appended to. History lives in git and `docs/decisions.md`.
   `main` deploys (docs included). `gh` is installed and logged in; do not
   watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
   checked and marked done).
-- **Next step: the owner merges #30** (database backup first; see below).
+- **Next step: the owner merges #30.**
 - **After the merge:**
   1. In a separate, later merge, so open tabs do not break: delete the old
      `/collections/video-game-stats` route, its schemas and tests, and the
@@ -57,8 +57,9 @@ never appended to. History lives in git and `docs/decisions.md`.
   throwaway local Postgres (2026-12-02). The owner checked the book
   collection screens, the book drawer, and the share page in a browser
   (2026-12-04): good.
-- **Before merging #30:** take a database backup; the API container runs
-  the migration on startup. Downgrading it deletes book collections.
+- **Merging #30:** the API container runs the book migration on startup;
+  downgrading it deletes book collections. No manual backup beforehand
+  (owner, 2026-12-04): the nightly backup covers it.
 - **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
   after item 15's iPhone checks), item 12 (images), and the rest of "Next
   up". The lint exception (`collectionTypeDispatchFiles`, now 3 files)
