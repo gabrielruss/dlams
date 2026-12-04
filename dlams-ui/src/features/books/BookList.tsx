@@ -4,14 +4,15 @@ import { isoDateToMonthDayYear } from "@/lib/dates"
 
 interface BookListProps {
   books: BookRecord[]
+  emptyMessage?: string
   onSelect?: (book: BookRecord) => void
 }
 
-function BookList({ books, onSelect }: BookListProps) {
+function BookList({ books, emptyMessage, onSelect }: BookListProps) {
   if (books.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        No books in this collection yet.
+        {emptyMessage ?? "No books in this collection yet."}
       </p>
     )
   }

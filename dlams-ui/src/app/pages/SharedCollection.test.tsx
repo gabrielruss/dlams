@@ -42,6 +42,40 @@ function shareCollection() {
             completed: false,
           },
         ],
+        books: [],
+      }),
+    ),
+  )
+}
+
+function shareBookCollection() {
+  server.use(
+    http.get(`${api}/shared/token-2`, () =>
+      HttpResponse.json({
+        name: "Library",
+        type: "book",
+        consoles: [],
+        games: [],
+        books: [
+          {
+            id: 1,
+            title: "Dune",
+            author_id: 1,
+            author: "Frank Herbert",
+            edition: null,
+            format: "Paperback",
+            finished_reading: null,
+          },
+          {
+            id: 2,
+            title: "Emma",
+            author_id: 2,
+            author: "Jane Austen",
+            edition: null,
+            format: "Hardcover",
+            finished_reading: null,
+          },
+        ],
       }),
     ),
   )
@@ -140,5 +174,62 @@ describe("the shared collection page", () => {
     await screen.findByText("Halo 3")
 
     await expectNoViolations(container)
+  })
+
+  it("shows a video-game collection's counts", async () => {
+    shareCollection()
+
+    renderApp("/s/token-1")
+
+    expect((await screen.findAllByText("2 games")).length).toBeGreaterThan(0)
+    expect(screen.getAllByText("1 console").length).toBeGreaterThan(0)
+    expect(
+      screen.queryByRole("heading", { name: "Books" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows a book collection's books and count", async () => {
+    shareBookCollection()
+
+    const { container } = renderApp("/s/token-2")
+
+    expect(
+      await screen.findByRole("heading", { name: "Library" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Books" })).toBeInTheDocument()
+    expect(screen.getByText("Dune")).toBeInTheDocument()
+    expect(screen.getByText("Jane Austen · Hardcover")).toBeInTheDocument()
+    expect(screen.getAllByText("2 books").length).toBeGreaterThan(0)
+    expect(
+      screen.queryByRole("heading", { name: "Games" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /^(Add|Edit|Delete|View)/ }),
+    ).not.toBeInTheDocument()
+    await expectNoViolations(container)
+  })
+
+  it("narrows a book collection by author", async () => {
+    shareBookCollection()
+    const { user } = renderApp("/s/token-2")
+    await screen.findByText("Dune")
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search this collection" }),
+      "austen",
+    )
+
+    expect(screen.getByText("Emma")).toBeInTheDocument()
+    expect(screen.queryByText("Dune")).not.toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 2 items match")
+
+    await user.clear(
+      screen.getByRole("searchbox", { name: "Search this collection" }),
+    )
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search this collection" }),
+      "tolkien",
+    )
+    expect(screen.getByText("No books match.")).toBeInTheDocument()
   })
 })

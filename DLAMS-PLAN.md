@@ -50,13 +50,19 @@ never appended to. History lives in git and `docs/decisions.md`.
      `books` on `SharedCollection`, `bookSearchable` (title; author and
      edition as keywords, as `books/items.py`), and `searchEntries` and
      `useListSearch` moved to `lib/` and `hooks/` so each type's piece can
-     use them; lint, format check, build, and 106 UI tests pass. Next:
-     layer 2, the split and the book piece, with tests.
+     use them; lint, format check, build, and 106 UI tests pass. Layer 2 done
+     2026-12-04 (not yet tried in a browser): `app/sharedCollectionViews.tsx`
+     (per type: `itemCounts` and `renderItems`), `VideoGameSharedItems`
+     (the old middle of the page, unchanged), `BookSharedItems`; the page
+     owns the search field and passes `renderSearch` so each type reports
+     its match counts. 3 new tests in `SharedCollection.test.tsx`. Lint,
+     format check, build, 109 UI tests, and the 6a check pass. With this,
+     books are complete apart from the browser checks.
   3. In a separate, later merge, so open tabs do not break: delete the old
      `/collections/video-game-stats` route, its schemas and tests, and the
      unused UI files (`videoGameStats.ts`,
      `useVideoGameCollectionStats.ts`, `VideoGameCollectionStats.tsx`, its
-     type). `VideoGameCounts` stays; the share page uses it.
+     type) and `VideoGameCounts.tsx` (since 2026-12-04 only the stats component uses it).
   4. Once books are merged: restructure the docs (item 19).
   5. Then tags (item 18; the owner will discuss the details first).
 - **Books: done** (all on `book-collections`):

@@ -238,11 +238,13 @@ A collection has a `type`, and everything type-specific hangs off it.
   and count functions (in the type's `collection_data.py`), and a test fails
   if a type is missing.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
-  workspace component through a typed registry. Adding a type means adding
-  its workspace there; the compiler flags a missing entry.
+  workspace component through a typed registry, and
+  `app/sharedCollectionViews.tsx` maps it to its share-page counts and
+  read-only items (`VideoGameSharedItems`, `BookSharedItems`). Adding a
+  type means adding an entry to each; the compiler flags a missing one.
 - `video_game` is complete; `book` has its whole API, and its UI can create
-  a collection and add, view, edit, and delete books in a drawer; search
-  results and the share page do not show books yet (plan item 11). Each item
+  a collection, add, view, edit, and delete books in a drawer, open them
+  from search, and show them on the share page (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 
@@ -257,6 +259,7 @@ dlams-ui/src/
     AppSidebar.tsx           collections, invite drawer, admin link, logout
     PageShell.tsx            page layout: sidebar beside the content column
     SidebarFrame.tsx         desktop aside and phone header, with the logo
+    sharedCollectionViews.tsx  each type's counts and items on the share page
     pages/                   Home, Login, Register, AdminUsers,
                              SharedCollection (the /s/:token link page)
   hooks/                     shared hooks: useFitOnResize, useAuthQueries
