@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { expectNoViolations } from "@/test/axe"
 import { renderApp } from "@/test/renderApp"
@@ -56,6 +56,9 @@ function signIn(books: unknown[], access = "owner") {
       HttpResponse.json({ links: [] }),
     ),
     http.get(`${api}/collections/1/books`, () => HttpResponse.json({ books })),
+    http.get(`${api}/authors`, () =>
+      HttpResponse.json({ authors: [{ id: 1, name: "Frank Herbert" }] }),
+    ),
   )
 }
 
@@ -108,5 +111,176 @@ describe("book collection", () => {
     renderApp("/")
 
     expect(await screen.findByText("Could not load")).toBeInTheDocument()
+  })
+
+  it("hides Add book and row buttons from a read-only reader", async () => {
+    signIn([dune], "view-only")
+
+    renderApp("/")
+
+    expect(await screen.findByText("Dune")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Add book" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /^View Dune/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("opens a book's row to view its details", async () => {
+    signIn([dune, emma])
+
+    const { user } = renderApp("/")
+    await user.click(await screen.findByRole("button", { name: /^View Dune/ }))
+    const drawer = await screen.findByRole("dialog")
+
+    expect(
+      within(drawer).getByRole("heading", { name: "Dune" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByText("Frank Herbert")).toBeInTheDocument()
+    expect(within(drawer).getByText("2017 cover")).toBeInTheDocument()
+    expect(within(drawer).getByText("Paperback")).toBeInTheDocument()
+    expect(within(drawer).getByText("11-01-2026")).toBeInTheDocument()
+    expect(
+      within(drawer).getByRole("button", { name: "Delete book" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).queryByLabelText("Title")).not.toBeInTheDocument()
+  })
+
+  it("adds a book with a new author", async () => {
+    signIn([])
+    let savedBody: unknown = null
+    server.use(
+      http.post(`${api}/collections/1/books`, async ({ request }) => {
+        savedBody = await request.json()
+        return HttpResponse.json({ ...emma, id: 3 })
+      }),
+    )
+
+    const { user } = renderApp("/")
+    await user.click(await screen.findByRole("button", { name: "Add book" }))
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("heading", { name: "Add book" }),
+    ).toBeInTheDocument()
+
+    within(drawer).getByLabelText("Title").focus()
+    await user.keyboard("The Dispossessed")
+    within(drawer).getByLabelText("Author").focus()
+    await user.keyboard("Ursula K. Le Guin")
+    const addAuthor = await screen.findByRole("option", {
+      name: 'Add "Ursula K. Le Guin"',
+      hidden: true,
+    })
+    await user.click(addAuthor)
+    within(drawer).getByLabelText("Format").focus()
+    await user.keyboard("{Enter}")
+    const hardcover = await screen.findByRole("option", {
+      name: "Hardcover",
+      hidden: true,
+    })
+    hardcover.focus()
+    await user.keyboard("{Enter}")
+    within(drawer).getByRole("button", { name: "Save book" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(savedBody).toEqual({
+        title: "The Dispossessed",
+        author: "Ursula K. Le Guin",
+        edition: null,
+        format: "Hardcover",
+        finished_reading: null,
+      }),
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    )
+  })
+
+  it("shows what is missing when saving an empty book", async () => {
+    signIn([])
+
+    const { user } = renderApp("/")
+    await user.click(await screen.findByRole("button", { name: "Add book" }))
+    const drawer = await screen.findByRole("dialog")
+    within(drawer).getByRole("button", { name: "Save book" }).focus()
+    await user.keyboard("{Enter}")
+
+    expect(
+      await within(drawer).findByText("Title is required"),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByText("Author is required")).toBeInTheDocument()
+  })
+
+  it("returns to the view with the new values after saving an edit", async () => {
+    let savedTitle = dune.title
+    signIn([dune])
+    server.use(
+      http.get(`${api}/collections/1/books`, () =>
+        HttpResponse.json({ books: [{ ...dune, title: savedTitle }] }),
+      ),
+      http.put(`${api}/collections/1/books/1`, async ({ request }) => {
+        const body = (await request.json()) as { title: string }
+        savedTitle = body.title
+        return HttpResponse.json({ ...dune, title: savedTitle })
+      }),
+    )
+
+    const { user } = renderApp("/?collection=1&item=book-1")
+    const drawer = await screen.findByRole("dialog")
+    within(drawer).getByRole("button", { name: "Edit" }).focus()
+    await user.keyboard("{Enter}")
+    expect(
+      within(drawer).getByRole("heading", { name: "Edit book" }),
+    ).toBeInTheDocument()
+    const title = within(drawer).getByLabelText("Title")
+    expect(title).toHaveValue("Dune")
+    title.focus()
+    await user.clear(title)
+    await user.keyboard("Dune Messiah{Enter}")
+
+    expect(
+      await within(drawer).findByRole("heading", { name: "Dune Messiah" }),
+    ).toBeInTheDocument()
+    expect(savedTitle).toBe("Dune Messiah")
+  })
+
+  it("deletes a book from its drawer after confirming", async () => {
+    signIn([dune])
+    let deleted = false
+    server.use(
+      http.delete(`${api}/collections/1/books/1`, () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true)
+
+    const { user } = renderApp("/?collection=1&item=book-1")
+    const drawer = await screen.findByRole("dialog")
+    within(drawer).getByRole("button", { name: "Delete book" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    )
+    expect(deleted).toBe(true)
+    expect(window.confirm).toHaveBeenCalledWith(
+      'Delete "Dune"? This cannot be undone.',
+    )
+  })
+
+  it("has no accessibility violations viewing and editing a book", async () => {
+    signIn([dune])
+
+    const { user } = renderApp("/?collection=1&item=book-1")
+    const drawer = await screen.findByRole("dialog")
+    await expectNoViolations(document.body)
+
+    within(drawer).getByRole("button", { name: "Edit" }).focus()
+    await user.keyboard("{Enter}")
+    expect(within(drawer).getByLabelText("Title")).toBeInTheDocument()
+    await expectNoViolations(document.body)
   })
 })

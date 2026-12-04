@@ -241,8 +241,8 @@ A collection has a `type`, and everything type-specific hangs off it.
   workspace component through a typed registry. Adding a type means adding
   its workspace there; the compiler flags a missing entry.
 - `video_game` is complete; `book` has its whole API, and its UI can create
-  a collection and list its books, but not add, open, edit, delete, or
-  share-page them yet (plan item 11). Each item
+  a collection and add, view, edit, and delete books in a drawer; search
+  results and the share page do not show books yet (plan item 11). Each item
   type is its own table with no shared base table (`docs/decisions.md`,
   "Each item type has its own table").
 
@@ -267,8 +267,9 @@ dlams-ui/src/
                              hooks/ and api/ folders, types.ts, schemas.ts
                              (only the parts it needs)
     admin/                   user management table, hook, API, types
-    books/                   workspace, list, hooks; api/ has books and
-                             authors; types.ts
+    books/                   book manager, drawer content, form, details,
+                             list, workspace, hooks; api/ has books and
+                             authors; types.ts and schemas.ts
     auth/                    invite drawer, invitation hook, login and
                              register schemas
     collections/             navigation, workspace dispatch, stats, the Create,

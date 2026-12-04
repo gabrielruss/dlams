@@ -31,9 +31,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   over any fixed list (`options` prop), for the book Format field; the
   same checks pass. Drawer layer 1 done (2026-12-04, not used by any
   screen yet): `bookFormSchema` in `features/books/schemas.ts` and
-  `useBookDrawerContent`, copied from the game versions. Next, layer 2:
-  `BookForm`, `BookDetails`, `BookDrawerContent`, a `BookManager` with
-  Add book, rows that open the drawer, and integration tests.
+  `useBookDrawerContent`, copied from the game versions. Layer 2 done
+  (2026-12-04, not yet tried in a browser): `BookManager` (Add book, the
+  drawer, rows that open it), `BookDrawerContent`, `BookForm`,
+  `BookDetails`; 7 new tests in `BooksWorkspace.test.tsx` (add with a new
+  author, required fields, view, edit, delete, read-only, axe). Lint,
+  format check, build, 105 UI tests, and the 6a raw-element check pass.
 - **After the drawer:**
   1. Search: a book result opens its collection but not a drawer yet
      (`?item=book-<id>` needs the drawer).

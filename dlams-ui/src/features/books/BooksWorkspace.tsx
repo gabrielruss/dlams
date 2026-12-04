@@ -1,8 +1,8 @@
 import CollectionNotices from "@/components/CollectionNotices"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { canWriteCollection } from "@/lib/permissions"
 import type { Collection } from "@/types/collections"
-import BookList from "./BookList"
+import BookManager from "./BookManager"
 import useBooks from "./hooks/useBooks"
 
 interface BooksWorkspaceProps {
@@ -11,6 +11,7 @@ interface BooksWorkspaceProps {
 
 function BooksWorkspace({ collection }: BooksWorkspaceProps) {
   const { books, isPending, error } = useBooks(collection.id)
+  const canWrite = canWriteCollection(collection.access)
 
   if (isPending) return <p>Loading collection items...</p>
 
@@ -22,16 +23,11 @@ function BooksWorkspace({ collection }: BooksWorkspaceProps) {
           <AlertDescription>{error.message}</AlertDescription>
         </Alert>
       )}
-      <Card>
-        <CardHeader>
-          <CardTitle role="heading" aria-level={2} className="text-xl">
-            Books
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BookList books={books} />
-        </CardContent>
-      </Card>
+      <BookManager
+        collectionId={collection.id}
+        books={books}
+        canWrite={canWrite}
+      />
     </div>
   )
 }

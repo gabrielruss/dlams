@@ -4,9 +4,10 @@ import { isoDateToMonthDayYear } from "@/lib/dates"
 
 interface BookListProps {
   books: BookRecord[]
+  onSelect?: (book: BookRecord) => void
 }
 
-function BookList({ books }: BookListProps) {
+function BookList({ books, onSelect }: BookListProps) {
   if (books.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -19,7 +20,10 @@ function BookList({ books }: BookListProps) {
     <ul className="divide-y">
       {books.map((book) => (
         <li key={book.id}>
-          <ListRow title={book.title}>
+          <ListRow
+            title={book.title}
+            onSelect={onSelect ? () => onSelect(book) : undefined}
+          >
             {book.author}
             {book.edition ? ` · ${book.edition}` : ""} · {book.format}
             {book.finished_reading
