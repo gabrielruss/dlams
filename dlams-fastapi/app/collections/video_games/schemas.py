@@ -6,7 +6,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, Field
 
 from app.models.video_games import VideoGameCondition
-from app.schemas import RequestSchema
+from app.schemas import BlankToNone, RequestSchema, RequiredText
 
 
 def _not_in_the_future(value: date) -> date:
@@ -19,14 +19,14 @@ LastPlayedDate = Annotated[date, AfterValidator(_not_in_the_future)]
 
 
 class ConsoleCreate(RequestSchema):
-    label: str = Field(min_length=1, max_length=100)
-    edition: str | None = Field(default=None, max_length=100)
+    label: RequiredText = Field(max_length=100)
+    edition: Annotated[str | None, Field(max_length=100), BlankToNone] = None
     condition: VideoGameCondition
 
 
 class ConsoleUpdate(RequestSchema):
-    label: str = Field(min_length=1, max_length=100)
-    edition: str | None = Field(default=None, max_length=100)
+    label: RequiredText = Field(max_length=100)
+    edition: Annotated[str | None, Field(max_length=100), BlankToNone] = None
     condition: VideoGameCondition
 
 
@@ -52,17 +52,17 @@ class ConsoleLabelListResponse(BaseModel):
 
 
 class GameCreate(RequestSchema):
-    name: str = Field(min_length=1, max_length=200)
+    name: RequiredText = Field(max_length=200)
     condition: VideoGameCondition
-    console_label: str = Field(min_length=1, max_length=100)
+    console_label: RequiredText = Field(max_length=100)
     last_played: LastPlayedDate | None = None
     completed: bool = False
 
 
 class GameUpdate(RequestSchema):
-    name: str = Field(min_length=1, max_length=200)
+    name: RequiredText = Field(max_length=200)
     condition: VideoGameCondition
-    console_label: str = Field(min_length=1, max_length=100)
+    console_label: RequiredText = Field(max_length=100)
     last_played: LastPlayedDate | None = None
     completed: bool
 

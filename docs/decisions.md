@@ -471,6 +471,37 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   labels; labels per collection with inline create) that were tried in the dev
   stack and dropped.
 
+### One counts endpoint for every collection type — 2026-12-02
+- `GET /collections/item-counts` returns each collection's count per item
+  type, through the per-type registry. It replaces
+  `/collections/video-game-stats`, which is deleted in a later merge so
+  that tabs already open keep working.
+- Reason: about seven types are expected; a stats endpoint per type would
+  add an endpoint and a branch in the delete confirm each time.
+
+### Request schemas trim and check text — 2026-12-02
+- `RequiredText` and `BlankToNone` in `app/schemas.py` replace the trimming
+  and blank checks six places did by hand. Usernames, passwords, and
+  invitation codes are not trimmed.
+- Reason: the rule sits beside the field, so a route cannot skip it
+  (creating a collection did), and the UI can show the error under its
+  field.
+
+### Each item type has its own table — 2026-11-30
+- Every item type (consoles, games, and next books) is its own table with
+  its own `collection_id`. There is no shared base item table and no ORM
+  inheritance. Code that spans types (search, delete counts, stats) builds
+  a type-neutral shape when it reads, one query per item type, as `GET
+  /items` already does.
+- Reason: item types share almost nothing beyond `id` and `collection_id`
+  (a book has an author and a format; a game has a console and a last
+  played date; even `condition` uses video-game terms). Plain models are
+  the simplest SQLAlchemy setup, and the pattern is the one consoles and
+  games already use (owner).
+- Chosen over joined-table inheritance (a join on every item query for
+  little shared data) and single-table inheritance (one wide table of
+  mostly null columns).
+
 ### Categories, collections, and item types — 2026-10-05
 - A **collection** is a user-owned container, separate from the category
   taxonomy. Broad categories (Video Games, Books, Shoes, Music) contain item
@@ -479,8 +510,8 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   by a database check constraint, and UI rendering dispatches on it through
   typed registries so a new type must register its workspace and stats
   renderer (2026-10-08).
-- **Open:** database and ORM inheritance strategy and the shared item name
-  (see the plan's open questions).
+- ~~**Open:** database and ORM inheritance strategy and the shared item name.~~
+  Settled 2026-11-30: "Each item type has its own table".
 
 ### Video-game rules — 2026-10-05
 - **Console records** represent physical devices: a console label (for
@@ -500,6 +531,17 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   shared reference catalog.
 
 ## Code and UI conventions
+
+### Generic controls are built generic from the start — 2026-12-04
+- A control whose behavior is not tied to one collection type lives in
+  `src/components/`, is named for what it does, and takes its
+  type-specific text and limits as props. `LastPlayedPicker` became
+  `PastDatePicker` and `ConsoleLabelCombobox` became `PickOrAddCombobox`
+  when books needed them.
+- Reason: about seven collection types are expected, and each needs the
+  same few controls. A control first built inside one type's feature
+  cannot be imported by another (the lint rule), so it has to be moved
+  and renamed later anyway.
 
 ### The UI writes the text for API validation errors — 2026-11-15
 - A 422's `detail` is parsed into field issues: the field from `loc`, and

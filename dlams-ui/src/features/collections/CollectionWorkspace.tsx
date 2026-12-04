@@ -19,7 +19,7 @@ function CollectionBody({ isPending, collection }: CollectionBodyProps) {
   if (!collection) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p>Create a collection to start tracking consoles and games.</p>
+        <p>Create a collection to start tracking consoles, games, or books.</p>
         <CreateCollectionDrawer
           renderTrigger={(open) => (
             <Button type="button" onClick={open}>

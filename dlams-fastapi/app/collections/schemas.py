@@ -2,21 +2,23 @@
 
 from datetime import datetime
 from enum import Enum
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.collections.books.schemas import BookResponse
 from app.collections.video_games.schemas import ConsoleResponse, GameResponse
 from app.models.collection import CollectionAccess, CollectionType
-from app.schemas import RequestSchema
+from app.schemas import BlankToNone, RequestSchema, RequiredText
 
 
 class CollectionCreate(RequestSchema):
-    name: str = Field(min_length=1, max_length=100)
+    name: RequiredText = Field(max_length=100)
     type: CollectionType = CollectionType.VIDEO_GAME
 
 
 class CollectionUpdate(RequestSchema):
-    name: str = Field(min_length=1, max_length=100)
+    name: RequiredText = Field(max_length=100)
 
 
 class CollectionResponse(BaseModel):
@@ -45,7 +47,7 @@ class CollectionListResponse(BaseModel):
 
 
 class LinkCreate(RequestSchema):
-    name: str | None = Field(default=None, max_length=50)
+    name: Annotated[str | None, Field(max_length=50), BlankToNone] = None
 
 
 class LinkResponse(BaseModel):
@@ -64,6 +66,7 @@ class LinkListResponse(BaseModel):
 class ItemType(str, Enum):
     CONSOLE = "console"
     GAME = "game"
+    BOOK = "book"
 
 
 class ItemResponse(BaseModel):
@@ -80,8 +83,23 @@ class ItemListResponse(BaseModel):
     items: list[ItemResponse]
 
 
+class ItemCount(BaseModel):
+    type: ItemType
+    count: int
+
+
+class CollectionItemCounts(BaseModel):
+    collection_id: int
+    counts: list[ItemCount]
+
+
+class CollectionItemCountsListResponse(BaseModel):
+    collections: list[CollectionItemCounts]
+
+
 class SharedCollectionResponse(BaseModel):
     name: str
     type: CollectionType
     consoles: list[ConsoleResponse]
     games: list[GameResponse]
+    books: list[BookResponse]

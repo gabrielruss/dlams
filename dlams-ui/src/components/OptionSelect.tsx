@@ -5,37 +5,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  type VideoGameCondition,
-  videoGameConditions,
-} from "@/features/video-games/types"
 
-interface ConditionSelectProps {
+interface OptionSelectProps<Option extends string> {
   id: string
   name: string
-  value: VideoGameCondition
-  onChange: (condition: VideoGameCondition) => void
+  options: readonly Option[]
+  value: Option
+  onChange: (option: Option) => void
   invalid?: boolean
 }
 
-const conditionItems = videoGameConditions.map((condition) => ({
-  label: condition,
-  value: condition,
-}))
-
-function ConditionSelect({
+function OptionSelect<Option extends string>({
   id,
   name,
+  options,
   value,
   onChange,
   invalid,
-}: ConditionSelectProps) {
+}: OptionSelectProps<Option>) {
+  const items = options.map((option) => ({ label: option, value: option }))
+
   return (
     <Select
-      items={conditionItems}
+      items={items}
       name={name}
       value={value}
-      onValueChange={(next: VideoGameCondition | null) => {
+      onValueChange={(next: Option | null) => {
         if (next) onChange(next)
       }}
     >
@@ -47,7 +42,7 @@ function ConditionSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
-        {conditionItems.map((item) => (
+        {items.map((item) => (
           <SelectItem key={item.value} value={item.value}>
             {item.label}
           </SelectItem>
@@ -57,4 +52,4 @@ function ConditionSelect({
   )
 }
 
-export default ConditionSelect
+export default OptionSelect

@@ -3,7 +3,7 @@
 import secrets
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import delete, exists, func, select
+from sqlalchemy import delete, func, select
 
 from app.auth.sandbox import (
     check_collection_limit,
@@ -11,6 +11,7 @@ from app.auth.sandbox import (
     reject_sandbox_sharing,
 )
 from app.auth.utils import CurrentUserDep
+from app.collections.collection_types import collection_type_functions
 from app.collections.permissions import (
     CollectionWithAccessDep,
     OwnedCollectionDep,
@@ -34,9 +35,6 @@ from app.models import (
     CollectionGrant,
     CollectionLink,
     CollectionType,
-    Console,
-    ConsoleLabel,
-    Game,
     User,
 )
 from app.utils import DbSessionDep
@@ -118,13 +116,7 @@ def update_collection(
     collection: WritableCollectionDep,
     db: DbSessionDep,
 ) -> CollectionResponse:
-    name = request.name.strip()
-    if not name:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Collection name cannot be blank",
-        )
-    collection.name = name
+    collection.name = request.name
     db.commit()
     db.refresh(collection)
     return _collection_response(collection, CollectionAccess.OWNER)
@@ -132,34 +124,15 @@ def update_collection(
 
 @collections_router.delete("/{collection_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_collection(collection: WritableCollectionDep, db: DbSessionDep) -> None:
-    label_ids = set(
-        db.scalars(
-            select(Console.console_label_id).where(
-                Console.collection_id == collection.id
-            )
-        ).all()
-    ) | set(
-        db.scalars(
-            select(Game.console_label_id).where(Game.collection_id == collection.id)
-        ).all()
-    )
     db.execute(
         delete(CollectionLink).where(CollectionLink.collection_id == collection.id)
     )
     db.execute(
         delete(CollectionGrant).where(CollectionGrant.collection_id == collection.id)
     )
-    db.execute(delete(Game).where(Game.collection_id == collection.id))
-    db.execute(delete(Console).where(Console.collection_id == collection.id))
+    type_functions = collection_type_functions[CollectionType(collection.type)]
+    type_functions.delete_items(db, [collection.id])
     db.delete(collection)
-    if label_ids:
-        db.execute(
-            delete(ConsoleLabel).where(
-                ConsoleLabel.id.in_(label_ids),
-                ~exists().where(Console.console_label_id == ConsoleLabel.id),
-                ~exists().where(Game.console_label_id == ConsoleLabel.id),
-            )
-        )
     db.commit()
 
 
@@ -271,10 +244,9 @@ def create_link(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"A collection can have at most {MAX_LINKS_PER_COLLECTION} links",
         )
-    name = request.name.strip() if request.name else None
     link = CollectionLink(
         collection_id=collection.id,
-        name=name or None,
+        name=request.name,
         token=secrets.token_urlsafe(16),
     )
     db.add(link)

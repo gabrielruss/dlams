@@ -5,7 +5,7 @@ import PageHeading from "@/components/PageHeading"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import type { OwnedItem } from "@/types/items"
-import { buildSearchEntries, searchEntries } from "./searchEntries"
+import { buildSearchEntries, searchEntries } from "@/lib/searchEntries"
 import useOwnedItems from "./hooks/useOwnedItems"
 import useSearchMode from "@/hooks/useSearchMode"
 

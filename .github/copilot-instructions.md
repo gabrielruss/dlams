@@ -243,12 +243,20 @@ cached copy.
   `dlams-ui/eslint.config.js`; a new feature or collection type goes in its
   `features` list. The one allowed exception is
   `collectionTypeDispatchFiles`: the `collections/` files that pick each
-  collection type's pieces may import `video-games/`, until plan item 11
-  makes them type-neutral. Import across folders with `@/` paths; the rule
+  collection type's pieces may import `video-games/` and `books/`. Import across folders with `@/` paths; the rule
   matches `@/` imports only.
 - When repeated component styles emerge across several instances, extract
   them into a reusable component when the behavior and semantics are also
   shared. Avoid premature abstraction for one-off or merely similar styling.
+- A new control whose behavior has nothing to do with one collection type
+  (a date picker, a pick-or-add field, a select over a fixed list) is built
+  generic from the start: it goes in `src/components/`, is named for what it
+  does (`PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`), and takes its type-specific
+  text and limits as props (placeholder, empty message, `maxLength`). Every
+  collection type ends up needing these controls, so the abstraction is not
+  hasty. This covers generic behavior only; a component that knows a type's
+  data (`GameDetails`, `ConsoleList`) stays in its feature (owner,
+  2026-12-04).
 - API layer: one small shared transport client that throws on non-2xx, with
   endpoint functions in per-resource modules (auth, collections, consoles,
   games). Do not grow one catch-all API file.
@@ -308,7 +316,7 @@ cached copy.
   `error &&`, not `isError &&`.
 - A component that reads loading or error state from two or more query
   hooks renames each hook's state for its data: `<data>Pending`,
-  `<data>Failed`, `<data>Error` (`DeleteCollectionConfirm`: `statsPending`,
+  `<data>Failed`, `<data>Error` (`DeleteCollectionConfirm`: `itemCountsPending`,
   `linksPending`, `linksFailed`). A component that reads state from one
   hook keeps the bare `isPending`, `isError`, and `error` (2026-11-30, plan
   item 6f).
@@ -396,6 +404,7 @@ test and which kind.
 - Follow PEP 8. Use modern type hints (`X | None`, built-in generics) and annotate handlers and helpers.
 - Pydantic v2 schemas with explicit request/response contracts. A route declares its response with its return type annotation; set `response_model` only when it differs from the return type. Ruff's FAST001 and FAST002 enforce this and the `Annotated` rule (decided 2026-11-13). FAST003 is off: Ruff does not follow a dependency alias, so routes that get a path parameter through one (`OwnedCollectionDep`) are false positives.
 - Request schemas (the bodies routes accept) extend `RequestSchema` (`app/schemas.py`), which sets `extra="forbid"`, so an undeclared field is a 422 instead of being silently dropped (decided 2026-10-31; base class 2026-11-13). Response schemas extend `BaseModel`. Every request schema follows this, and `tests/test_request_schemas.py` lists each one with the body the UI sends; add a new request schema there.
+- Text in a request schema is trimmed and checked by the schema, not the route (2026-12-02): required text is `RequiredText`, and optional text uses `BlankToNone` (both in `app/schemas.py`). Usernames, passwords, and invitation codes are not trimmed.
 - Organize routers, schemas, services, and tests by resource. Keep console and game endpoints in separate modules.
 - Keep handlers thin: handle HTTP concerns, validation, authorization, and orchestration. Extract substantial or reused domain logic into a service/helper; do not add a service layer for trivial one-off operations.
 - Dependencies are always `Annotated` aliases, never `x: T = Depends(f)` (decided 2026-10-31): `DbSessionDep` (`app/utils.py`), `CurrentUserDep` (`app/auth/utils.py`), and `CollectionWithAccessDep`, `ReadableCollectionDep`, `WritableCollectionDep`, `OwnedCollectionDep` (`app/collections/permissions.py`). Each alias ends in `Dep`, as in the FastAPI docs, so a route signature shows what is injected (decided 2026-11-11). Add a new alias beside its dependency function.

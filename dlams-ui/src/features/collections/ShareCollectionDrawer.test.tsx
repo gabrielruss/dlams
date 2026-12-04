@@ -44,8 +44,8 @@ function signIn({
         ],
       }),
     ),
-    http.get(`${api}/collections/video-game-stats`, () =>
-      HttpResponse.json({ stats: [] }),
+    http.get(`${api}/collections/item-counts`, () =>
+      HttpResponse.json({ collections: [] }),
     ),
     http.get(`${api}/collections/1/consoles`, () =>
       HttpResponse.json({ consoles: [] }),

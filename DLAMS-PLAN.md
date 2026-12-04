@@ -1,67 +1,72 @@
 # DLAMS plan
 
-Last updated: 2026-11-30
+Last updated: 2026-12-04
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). For the full history up to
 2026-10-09, see [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-11-30)
+## Where we left off (2026-12-04)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-11-30).** 6c (styling cleanup) is merged to `main` in
-  PR #28 (`28f486a`); the owner checked it in a browser: good. This doc
-  update was made after the PR and is uncommitted; carry it onto the
-  next branch. The owner commits and pushes. Run `git status`
-  and `git log` first: a push to `main` deploys (docs included). `gh` is
-  installed and logged in; do not watch CI unless asked.
-- **What 6c did:** removed the unused `teal` token; page sections and
-  section grids use `gap-6` (was `gap-5` in five places); both delete
-  confirms use `gap-2`; headings are three tiers: page title
-  (`PageHeading`), panel title (`text-xl font-medium` on every drawer
-  title and `CardTitle`, Login/Register included and still h1), and label
-  (sidebar "Collections"). Both rules are in
-  `.github/copilot-instructions.md` (Styling). Left as is: the
-  `text-base md:text-sm` on the Condition select trigger (stops iPhone
-  zoom) and the Alert's stock vega look.
-- **6d and 6f done (2026-11-30)** on branch `name-query-state` (from
-  `main` at `28f486a`), uncommitted: 6d checked against the
-  code and marked done (98 backend tests and Ruff pass); 6f settled with
-  no code change and its rule added to the conventions file. Then the
-  mutation hooks were checked: their three shapes are now a conventions
-  rule, and `useCollections`' `createCollectionMutation` was renamed
-  `createMutation` to match the other hooks (type check, lint, format
-  check, and 93 UI tests pass).
-- **Next:** the cleanup items are done apart from the owner's hands-on
-  checks (item 6: keyboard pass, 200% zoom, phone menu, VoiceOver; item
-  16's phone check of the console placeholder) and the `npm audit`
-  items. Later: item 11, item 15, item 17.
-- **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,
-  `DrawerFooterBar`, `PageHeading` (`src/components/`), `PageShell` and
-  `SidebarFrame` (`src/app/`), `VideoGameCounts`
-  (`features/video-games/`); every notice and error is a shadcn `Alert`
-  (`role="note"` for static notices); the Consoles and Games boxes are
-  `Card`s; destructive buttons use `variant="destructive"`; icons before
-  button text have `data-icon="inline-start"`. Then the style moved to
-  `base-vega` (`docs/decisions.md`, "shadcn style is `base-vega`"):
-  `base-nova` was too small and `base-luma`'s borderless grey fields
-  failed the 3:1 field-edge contrast. Every `components/ui` file matches
-  the `base-vega` registry apart from the four logged local edits
-  (`.github/copilot-instructions.md`): the drawer's `100svh`, the
-  combobox trigger's `aria-label`, and the calendar's `ref` and month/year
-  focus ring. After any reinstall, re-apply them; tests catch two
-  (`ref`, `aria-label`) but not the other two.
-- **What is verified.** Run by Claude on `styling-cleanup`
-  (2026-11-25): the 6a consistency check (prints nothing), type check,
-  build, lint, format check, and 93 UI tests. The owner checked #27 on
-  the live site (2026-11-25) and the 6c screens locally (2026-11-30):
-  good.
-- **Later items:** item 11 (further collection
-  types, which also removes the lint exception), item 17 (shadcn
-  `Sidebar`, deferred until after item 15's iPhone checks).
-- **Waiting on the owner:** the `npm audit` items (Known issues); whether
+- **Status (2026-12-04).** Books (item 11) are complete on branch
+  `book-collections`; PR #30 is open, not merged. Run `git status` and
+  `git log` first: the owner commits, pushes, and merges, and a push to
+  `main` deploys (docs included). `gh` is installed and logged in; do not
+  watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
+  checked and marked done).
+- **Next step: the owner merges #30.**
+- **After the merge:**
+  1. In a separate, later merge, so open tabs do not break: delete the old
+     `/collections/video-game-stats` route, its schemas and tests, and the
+     unused UI files (`videoGameStats.ts`,
+     `useVideoGameCollectionStats.ts`, `VideoGameCollectionStats.tsx`, its
+     type) and `VideoGameCounts.tsx` (only the stats component uses it).
+  2. Restructure the docs (item 19).
+  3. Then tags (item 18; the owner will discuss the details first).
+- **Books: done** (all on `book-collections`):
+  - Registry: `collections/collection_types.py` maps each `CollectionType`
+    to its copy, delete, and count functions; `sandbox.py` (the copy and
+    the 30-item limit), `delete_collection`, and the counts use it. A test
+    fails if a type is missing.
+  - Tables `authors` and `books`, migration `c5e8b2f7d913`. Routes for
+    books and `GET /authors`. An item in the wrong type of collection gets
+    a 409 (`require_collection_type`).
+  - `RequiredText` and `BlankToNone` (`app/schemas.py`) trim and check text
+    in the schemas, for every collection, link, and item.
+  - `GET /items` and `GET /shared/{token}` include books. `GET
+    /collections/item-counts` covers every type; the sidebar and the
+    delete confirm use it (`useCollectionItemCounts`, `countText`).
+  - UI in `features/books/`: types, API modules, `useBooks`, `useAuthors`,
+    `invalidateBookCollection`, `bookFormSchema`, `useBookDrawerContent`,
+    `BooksWorkspace`, `BookManager`, `BookDrawerContent`, `BookForm`,
+    `BookDetails`, `BookList`, `BookSharedItems`, `bookSearchable`.
+  - Shared pieces built for books (the "generic from the start" rule,
+    2026-12-04): `PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`, and
+    `CollectionNotices` in `components/`; `searchEntries` in `lib/` and
+    `useListSearch` in `hooks/`.
+  - Search opens a book's drawer through `?item=book-<id>` with no
+    book-specific code. The share page picks each type's counts and items
+    from `app/sharedCollectionViews.tsx` (`VideoGameSharedItems`,
+    `BookSharedItems`).
+- **What is verified.** Run by Claude on 2026-12-04: 109 UI tests, lint,
+  format check, type check and build, the 6a raw-element check, 127
+  backend tests, and Ruff. The migration ran up, down, and up on a
+  throwaway local Postgres (2026-12-02). The owner checked the book
+  collection screens, the book drawer, and the share page in a browser
+  (2026-12-04): good.
+- **Merging #30:** the API container runs the book migration on startup;
+  downgrading it deletes book collections. No manual backup beforehand
+  (owner, 2026-12-04): the nightly backup covers it.
+- **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
+  after item 15's iPhone checks), item 12 (images), and the rest of "Next
+  up". The lint exception (`collectionTypeDispatchFiles`, now 3 files)
+  stays until those files stop importing the types' features.
+- **Waiting on the owner:** the hands-on checks (item 6: keyboard, 200%
+  zoom, phone menu, VoiceOver; the phone checks in Known issues and item
+  16); the `npm audit` items (Known issues); whether
   to add a line saying Claude creates the branch to the conventions file.
 - **Local test data:** the local account `delete-me` has two collections,
   one console, and one game added by the Playwright pass. Demo sandboxes
@@ -210,8 +215,8 @@ workflow on a self-hosted runner (`.github/workflows/deploy.yml`).
   first admin (`python -m app.auth.bootstrap_admin`).
 - **Operations:** nightly database backup on the host with a tested restore
   (see Known issues for its limits).
-- **Collections and access:** users own multiple typed collections (type
-  `video_game` only). Owners share a collection read-only with other users
+- **Collections and access:** users own multiple typed collections
+  (`video_game`; `book` on `book-collections`, PR #30). Owners share a collection read-only with other users
   (deployed 2026-10-17: previously there were also `edit` and
   `demo` grant modes). Only the owner writes; global admin has no implicit
   collection access.
@@ -279,7 +284,7 @@ workflow on a self-hosted runner (`.github/workflows/deploy.yml`).
 
 - Sharing with a user by username has an API but no screen (item 10a).
 - Deleting a user (admins can only deactivate; item 9a).
-- Item types other than video games.
+- Item types other than video games and books.
 - Item images (item 12).
 - Moving items between collections (item 13) and finding duplicates (item 14).
 
@@ -896,9 +901,8 @@ In order. Items 1 to 7 are the path to the portfolio milestone.
    from two or more query hooks (`<data>Pending`, `<data>Failed`,
    `<data>Error`); one-hook components keep the bare names. Rule in
    `.github/copilot-instructions.md` (Frontend). A recheck found
-   `DeleteCollectionConfirm` is the only multi-hook reader (it already
-   renames), so no code changed; `VideoGameCollectionStats.tsx` no longer
-   reads state, and "callers keep the hook's names" was never written
+   `DeleteCollectionConfirm` is the only multi-hook reader (it already renames), so no code changed; `VideoGameCollectionStats.tsx`
+   reads state from one hook, and "callers keep the hook's names" was never written
    down. History: (owner, 2026-11-11; later). A caller
    renames a query hook's state to say whose it is, as
    `DeleteCollectionConfirm` does (`isPending: linksPending`, `isError:
@@ -1111,7 +1115,7 @@ is next, then the sharing UI, then search.
       only clearing the cookie. The demo notice now says the visitor can't
       get back after signing out or 30 minutes, and links keep working for
       7 days. 15 sandbox tests.
-8a. **Search** (owner wants it "pretty quickly", 2026-10-28; designed
+8a. **Search. Done** (built and live; marked 2026-11-30) (owner wants it "pretty quickly", 2026-10-28; designed
    2026-10-31, ready to build). Decisions are the owner's, 2026-10-31
    (`docs/decisions.md`, "Search covers your own collections, and share
    links").
@@ -1257,7 +1261,8 @@ is next, then the sharing UI, then search.
      tests that type a query and assert on what is listed, on both pages,
      plus axe checks; backend tests for the endpoint (owned collections
      only, no other user's items, the type-neutral shape).
-8b. **Edit and delete collections** (owner, 2026-10-31). Today a
+8b. **Edit and delete collections. Done** (built and live; marked
+   2026-11-30) (owner, 2026-10-31). Today a
    collection can only be created: the API has no update or delete route
    and the UI has no control for either. Owner only (`WritableCollectionDep`),
    sandboxes included for their own. Edit is a rename (the type stays
@@ -1310,7 +1315,8 @@ is next, then the sharing UI, then search.
    registry does. After a delete the first remaining collection is
    selected. 5 tests in `EditCollectionDrawer.test.tsx`
    (rename, blank name, counted delete, keep, axe).
-8d. **View an item before editing it** (owner, 2026-11-03; high priority,
+8d. **View an item before editing it. Done** (built and live; marked
+   2026-11-30; the open note at its end stays open) (owner, 2026-11-03; high priority,
    right after 8b). Opening an item (a row click, a search result, or
    `?item=`) should show its details read-only first, with an Edit action
    to switch to the form, instead of opening straight into edit mode.
@@ -1409,7 +1415,24 @@ is next, then the sharing UI, then search.
    cover deactivated accounts, and add a rate limit), owners inviting people,
    contributor (edit) access for shared users, a "keep this account" resume
    link for sandboxes, and "last opened" on share links.
-11. **Further item types**, after the shared-fields question is settled. As
+11. **Further item types. Started 2026-11-30 with books** (owner). The
+    shared-fields question is settled: each item type has its own table
+    (`docs/decisions.md`). The sandbox template copies every collection
+    the template account has, books included, as it copies video games
+    (owner, 2026-11-30). Book fields (owner, 2026-11-30): `title` (text,
+    required, 200), `author` (required; an owner-scoped `authors` table
+    that works like console labels: picked or added in a combobox,
+    matched without case, created on save, dropped once no book uses it),
+    `edition` (text, optional, 100; the cover or printing), `format`
+    (`Hardcover` or `Paperback`, required), `finished_reading` (date,
+    optional, no future dates). No `condition` for now. Steps, one layer
+    at a time: the per-type copier (copies authors per owner, as labels
+    are); backend (`books` model and migration,
+    `book` in the `collections.type` check, `app/collections/books/`);
+    UI (`features/books/`, registered in `collectionWorkspaceResolver.ts`);
+    then the type-neutral counts and stats below. Later (owner): a series
+    name for books in a set (Wheel of Time: The Eye of the World, ...).
+    Earlier notes: as
     the first step, split the sandbox template copy (`_copy_template` in
     `dlams-fastapi/app/auth/sandbox.py`) into one copier per collection type,
     registered by type like `collectionWorkspaceResolver.ts` in the UI. Move
@@ -1418,10 +1441,8 @@ is next, then the sharing UI, then search.
     per owner, not per collection (owner, 2026-10-29).
     Other places that assume video games today, to revisit together when
     the new type is built (owner, 2026-11-03: decide then, not before):
-    the delete-collection confirm's counts (`DeleteCollectionConfirm`
-    reads `useVideoGameCollectionStats`; a type-neutral stats endpoint
-    with counts per item type, shared with the stats area 10c, is the
-    likely answer), the searchable fields written in both Python and
+    the delete-collection confirm's counts (done 2026-12-02: `GET
+    /collections/item-counts`), the searchable fields written in both Python and
     TypeScript (item 8a), and each type's drawer content component and
     hook (item 8d).
 12. **Item images** (owner, 2026-10-31; important, lower priority for now).
@@ -1506,14 +1527,30 @@ is next, then the sharing UI, then search.
     `SidebarTrigger` at every width, frame first, then the footer links as
     `SidebarMenuButton`, then (owner decides) the collection list.
 
+18. **Tags** (owner, 2026-12-02; the next feature after books, item 11).
+    Not designed; the owner will discuss the details first.
+
+19. **Restructure the docs** (owner, 2026-12-04; after books are merged,
+    on its own branch, docs only). Reading every doc at the start of a
+    session takes about 250 KB (roughly 60,000 tokens), mostly history.
+    Nothing is deleted; history moves to files read only when needed.
+    1. Trim this file to "Where we left off", the open "Next up" items,
+       Known issues, and Open questions; move finished items, the
+       milestone, the interview checkpoint, and old verification baselines
+       to `docs/archive/plan-history.md`.
+    2. Move superseded entries and long "tried and dropped" notes from
+       `docs/decisions.md` to `docs/archive/decisions-history.md`.
+    3. Move the finished cutover runbook and old logs in
+       `.private/ops-notes.md` to a history section or a second private
+       file.
+    4. Change the reading order in `CLAUDE.md`: always the plan and the
+       conventions file; architecture and decisions when the work needs
+       them; the deployment README when running the app; archives only
+       for history.
+    Target: a session start of about 15,000 to 20,000 tokens.
+
 ## Known issues
 
-- Style update follow-ups (2026-11-23, not yet seen in a browser):
-  every `components/ui` file matches the `base-vega` registry apart from
-  the four logged local edits. Buttons, inputs, the select, and the
-  console combobox are 36px and `rounded-md`; the sidebar's selected
-  collection keeps `border-0` (the button has a border on every side);
-  the 8 icons before button text have `data-icon="inline-start"`.
 - On a phone, the admin users table scrolls sideways inside its bordered box,
   and the Make template and Deactivate buttons are in the last column, so an admin
   swipes right to reach them. Checked by reading the code on 2026-10-23, not
@@ -1532,7 +1569,9 @@ is next, then the sharing UI, then search.
   `text-sm`. A game's Edit focuses its name field, so it zooms at once.
   shadcn's `Input` uses `text-base md:text-sm`, so converting these forms
   (item 6a) should fix it. Converted 2026-11-06; not yet checked on an
-  iPhone or in the Simulator.
+  iPhone or in the Simulator. The Condition select's trigger keeps
+  `text-base md:text-sm` for the same reason (vega's trigger is
+  `text-sm`; rechecked 2026-11-25, item 6c).
 - The deploy runs `git pull origin main`, not the commit CI passed, so two
   pushes close together can deploy the second before its CI finishes.
 - Backups stay on the Pi (decided 2026-10-15): a nightly dump runs at 03:15
@@ -1573,9 +1612,6 @@ is next, then the sharing UI, then search.
 
 ## Open questions
 
-- What fields are shared by every item type, and how should type-specific
-  metadata be modeled? Compare schema options before choosing an inheritance
-  strategy, and choose stable names for categories and item types.
 - What should deleting a user do to the collections, consoles, and games
   they own, and to invitations they issued? Decide before building item 9a
   (admins delete users, planned 2026-10-31); backups exist only on the Pi,

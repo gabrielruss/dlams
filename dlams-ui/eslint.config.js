@@ -5,13 +5,17 @@ import reactRefresh from "eslint-plugin-react-refresh"
 import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 
-const features = ["admin", "auth", "collections", "search", "video-games"]
+const features = [
+  "admin",
+  "auth",
+  "books",
+  "collections",
+  "search",
+  "video-games",
+]
 
 const collectionTypeDispatchFiles = [
-  "src/features/collections/CollectionStats.tsx",
-  "src/features/collections/DeleteCollectionConfirm.tsx",
   "src/features/collections/collectionWorkspaceResolver.ts",
-  "src/features/collections/hooks/useCollections.ts",
   "src/features/collections/hooks/useManageCollection.ts",
   "src/features/collections/api/sharedCollections.ts",
 ]
@@ -78,7 +82,9 @@ export default defineConfig([
     rules: restrictImports([
       appImports,
       ...features
-        .filter((other) => !["collections", "video-games"].includes(other))
+        .filter(
+          (other) => !["books", "collections", "video-games"].includes(other),
+        )
         .map(featureImports),
     ]),
   },

@@ -26,6 +26,7 @@ class CollectionType(str, Enum):
     """Content type supported by a collection."""
 
     VIDEO_GAME = "video_game"
+    BOOK = "book"
 
 
 class Collection(Base):
@@ -34,7 +35,7 @@ class Collection(Base):
     __tablename__ = "collections"
     __table_args__ = (
         CheckConstraint(
-            "type IN ('video_game')",
+            "type IN ('video_game', 'book')",
             name="ck_collections_type",
         ),
     )

@@ -19,8 +19,8 @@ function signInWithNoCollections() {
     http.get(`${api}/collections`, () =>
       HttpResponse.json({ collections: [] }),
     ),
-    http.get(`${api}/collections/video-game-stats`, () =>
-      HttpResponse.json({ stats: [] }),
+    http.get(`${api}/collections/item-counts`, () =>
+      HttpResponse.json({ collections: [] }),
     ),
     http.post(`${api}/collections`, async ({ request }) => {
       requests.createdBody = await request.json()
@@ -60,6 +60,29 @@ describe("creating a collection", () => {
         name: "Games to sell",
         type: "video_game",
       }),
+    )
+  })
+
+  it("creates a book collection when Books is picked", async () => {
+    const requests = signInWithNoCollections()
+
+    const { user, drawer } = await openCreateDrawer()
+    within(drawer).getByLabelText("Collection name").focus()
+    await user.keyboard("Library")
+    within(drawer).getByRole("combobox", { name: "Type" }).focus()
+    await user.keyboard("{Enter}")
+    await screen.findByRole("option", { name: "Books", hidden: true })
+    await user.keyboard("{ArrowDown}{Enter}")
+    await waitFor(() =>
+      expect(
+        within(drawer).getByRole("combobox", { name: "Type" }),
+      ).toHaveTextContent("Books"),
+    )
+    within(drawer).getByRole("button", { name: "Create collection" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(requests.createdBody).toEqual({ name: "Library", type: "book" }),
     )
   })
 

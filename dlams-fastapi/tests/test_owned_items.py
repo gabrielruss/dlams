@@ -15,6 +15,8 @@ from app.collections.schemas import ItemResponse, ItemType
 from app.db import Base
 from app.main import app
 from app.models import (
+    Author,
+    Book,
     Collection,
     CollectionGrant,
     Console,
@@ -141,6 +143,53 @@ class OwnedItemsTests(unittest.TestCase):
             ),
         )
 
+    def add_book(self, user: User, **fields) -> Book:
+        collection = Collection(owner_id=user.id, name="Library", type="book")
+        author = Author(user_id=user.id, name="Frank Herbert")
+        self.db.add_all([collection, author])
+        self.db.flush()
+        book = Book(
+            collection_id=collection.id,
+            author_id=author.id,
+            title="Dune",
+            format="Paperback",
+            **fields,
+        )
+        self.db.add(book)
+        self.db.commit()
+        return book
+
+    def test_a_book_carries_its_author_and_edition_as_keywords(self) -> None:
+        book = self.add_book(
+            self.user, edition="2017 cover", finished_reading=date(2026, 11, 1)
+        )
+        self.add_book(self.other)
+
+        listed = [item for item in self.items() if item.type == ItemType.BOOK]
+
+        self.assertEqual(
+            listed,
+            [
+                ItemResponse(
+                    type=ItemType.BOOK,
+                    id=book.id,
+                    collection_id=book.collection_id,
+                    collection_name="Library",
+                    title="Dune",
+                    keywords=["Frank Herbert", "2017 cover"],
+                    details=["Paperback", "Finished 11-01-2026"],
+                )
+            ],
+        )
+
+    def test_a_book_without_an_edition_or_finish_date(self) -> None:
+        self.add_book(self.user)
+
+        book = next(item for item in self.items() if item.type == ItemType.BOOK)
+
+        self.assertEqual(book.keywords, ["Frank Herbert"])
+        self.assertEqual(book.details, ["Paperback"])
+
     def test_items_are_sorted_by_title_ignoring_case(self) -> None:
         self.halo.name = "halo 3"
         self.db.commit()
@@ -181,7 +230,7 @@ class OwnedItemsTests(unittest.TestCase):
             event.remove(self.engine, "before_cursor_execute", record)
 
         self.assertEqual(len(items), 23)
-        self.assertEqual(len(statements), 2)
+        self.assertEqual(len(statements), 3)
 
     def test_the_route_requires_a_signed_in_user(self) -> None:
         route = next(

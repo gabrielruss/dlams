@@ -53,9 +53,17 @@ describe("signing in", () => {
           ],
         }),
       ),
-      http.get(`${api}/collections/video-game-stats`, () =>
+      http.get(`${api}/collections/item-counts`, () =>
         HttpResponse.json({
-          stats: [{ collection_id: 1, game_count: 0, console_count: 0 }],
+          collections: [
+            {
+              collection_id: 1,
+              counts: [
+                { type: "game", count: 0 },
+                { type: "console", count: 0 },
+              ],
+            },
+          ],
         }),
       ),
       http.get(`${api}/collections/1/consoles`, () =>

@@ -9,21 +9,27 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox"
 
-interface ConsoleLabelComboboxProps {
+interface PickOrAddComboboxProps {
   id: string
   options: string[]
   value: string
   onChange: (value: string) => void
+  placeholder: string
+  emptyMessage: string
+  maxLength: number
   invalid?: boolean
 }
 
-function ConsoleLabelCombobox({
+function PickOrAddCombobox({
   id,
   options,
   value,
   onChange,
+  placeholder,
+  emptyMessage,
+  maxLength,
   invalid,
-}: ConsoleLabelComboboxProps) {
+}: PickOrAddComboboxProps) {
   const [query, setQuery] = useState(value)
   const typed = query.trim()
   const hasExactMatch = options.some(
@@ -42,12 +48,12 @@ function ConsoleLabelCombobox({
     >
       <ComboboxInput
         id={id}
-        placeholder="Select or add a console"
-        maxLength={100}
+        placeholder={placeholder}
+        maxLength={maxLength}
         aria-invalid={invalid}
       />
       <ComboboxContent>
-        <ComboboxEmpty>Type to add a console</ComboboxEmpty>
+        <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (
             <ComboboxItem key={item} value={item}>
@@ -60,4 +66,4 @@ function ConsoleLabelCombobox({
   )
 }
 
-export default ConsoleLabelCombobox
+export default PickOrAddCombobox

@@ -38,11 +38,23 @@ function signIn() {
       collections = collections.filter((c) => c.id !== 1)
       return new HttpResponse(null, { status: 204 })
     }),
-    http.get(`${api}/collections/video-game-stats`, () =>
+    http.get(`${api}/collections/item-counts`, () =>
       HttpResponse.json({
-        stats: [
-          { collection_id: 1, game_count: 2, console_count: 1 },
-          { collection_id: 2, game_count: 1, console_count: 0 },
+        collections: [
+          {
+            collection_id: 1,
+            counts: [
+              { type: "game", count: 2 },
+              { type: "console", count: 1 },
+            ],
+          },
+          {
+            collection_id: 2,
+            counts: [
+              { type: "game", count: 1 },
+              { type: "console", count: 0 },
+            ],
+          },
         ],
       }),
     ),
@@ -165,7 +177,7 @@ describe("editing a collection", () => {
 
     expect(
       await within(drawer).findByText(
-        /This also deletes 1 console, 2 games, and 1 share link\./,
+        /This also deletes 2 games, 1 console, and 1 share link\./,
       ),
     ).toBeInTheDocument()
     within(drawer).getByRole("button", { name: "Delete collection" }).focus()
@@ -178,7 +190,7 @@ describe("editing a collection", () => {
   })
 
   it.each([
-    ["stats", "collections/video-game-stats"],
+    ["item counts", "collections/item-counts"],
     ["share links", "collections/1/links"],
   ])("says it could not count when the %s fail to load", async (_, path) => {
     signIn()
@@ -201,12 +213,49 @@ describe("editing a collection", () => {
     ).toBeEnabled()
   })
 
+  it("leaves out item types the collection has none of", async () => {
+    signIn()
+    server.use(
+      http.get(`${api}/collections/item-counts`, () =>
+        HttpResponse.json({
+          collections: [
+            {
+              collection_id: 1,
+              counts: [
+                { type: "game", count: 0 },
+                { type: "console", count: 2 },
+              ],
+            },
+          ],
+        }),
+      ),
+    )
+    const { user, drawer } = await openEditDrawer()
+
+    within(drawer).getByRole("button", { name: "Delete collection" }).focus()
+    await user.keyboard("{Enter}")
+
+    expect(
+      await within(drawer).findByText(
+        /This also deletes 2 consoles and 1 share link\./,
+      ),
+    ).toBeInTheDocument()
+  })
+
   it("says an empty collection is empty", async () => {
     signIn()
     server.use(
-      http.get(`${api}/collections/video-game-stats`, () =>
+      http.get(`${api}/collections/item-counts`, () =>
         HttpResponse.json({
-          stats: [{ collection_id: 1, game_count: 0, console_count: 0 }],
+          collections: [
+            {
+              collection_id: 1,
+              counts: [
+                { type: "game", count: 0 },
+                { type: "console", count: 0 },
+              ],
+            },
+          ],
         }),
       ),
       http.get(`${api}/collections/1/links`, () =>

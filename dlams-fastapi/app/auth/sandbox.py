@@ -16,12 +16,11 @@ from sqlalchemy import case, delete, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.auth.utils import ACCESS_TOKEN_EXPIRE_MINUTES, pwd_context
+from app.collections.collection_types import collection_type_functions
 from app.models import (
     Collection,
     CollectionLink,
-    Console,
-    ConsoleLabel,
-    Game,
+    CollectionType,
     User,
     UserRole,
 )
@@ -46,10 +45,9 @@ def delete_sandbox_user(db: Session, user: User) -> None:
     db.execute(
         delete(CollectionLink).where(CollectionLink.collection_id.in_(collection_ids))
     )
-    db.execute(delete(Game).where(Game.collection_id.in_(collection_ids)))
-    db.execute(delete(Console).where(Console.collection_id.in_(collection_ids)))
+    for type_functions in collection_type_functions.values():
+        type_functions.delete_items(db, collection_ids)
     db.execute(delete(Collection).where(Collection.owner_id == user.id))
-    db.execute(delete(ConsoleLabel).where(ConsoleLabel.user_id == user.id))
     db.execute(delete(User).where(User.id == user.id))
 
 
@@ -88,14 +86,6 @@ def _sandbox_user_to_replace(db: Session) -> User | None:
 
 
 def _copy_template(db: Session, template: User, sandbox_user: User) -> None:
-    labels: dict[int, ConsoleLabel] = {}
-    for label in db.scalars(
-        select(ConsoleLabel).where(ConsoleLabel.user_id == template.id)
-    ).all():
-        labels[label.id] = ConsoleLabel(user_id=sandbox_user.id, name=label.name)
-        db.add(labels[label.id])
-    db.flush()
-
     collections = db.scalars(
         select(Collection)
         .where(Collection.owner_id == template.id)
@@ -110,35 +100,8 @@ def _copy_template(db: Session, template: User, sandbox_user: User) -> None:
         db.add(copy)
         db.flush()
 
-        consoles = db.scalars(
-            select(Console)
-            .where(Console.collection_id == collection.id)
-            .order_by(Console.id)
-        ).all()
-        for console in consoles:
-            db.add(
-                Console(
-                    collection_id=copy.id,
-                    console_label_id=labels[console.console_label_id].id,
-                    edition=console.edition,
-                    condition=console.condition,
-                )
-            )
-
-        games = db.scalars(
-            select(Game).where(Game.collection_id == collection.id).order_by(Game.id)
-        ).all()
-        for game in games:
-            db.add(
-                Game(
-                    collection_id=copy.id,
-                    console_label_id=labels[game.console_label_id].id,
-                    name=game.name,
-                    condition=game.condition,
-                    last_played=game.last_played,
-                    completed=game.completed,
-                )
-            )
+        type_functions = collection_type_functions[CollectionType(collection.type)]
+        type_functions.copy_collection(db, collection.id, copy.id, sandbox_user.id)
 
 
 def create_sandbox_user(db: Session) -> User:
@@ -208,28 +171,19 @@ def check_collection_limit(db: Session, user: User) -> None:
 
 
 def check_item_limit(db: Session, collection: Collection) -> None:
-    """Refuse a new console or game once a sandbox has reached its limit."""
+    """Refuse a new item once a sandbox has reached its limit."""
     owner = db.get(User, collection.owner_id)
     if owner is None or not is_sandbox(owner):
         return
-    collection_ids = select(Collection.id).where(Collection.owner_id == owner.id)
-    consoles = (
-        db.scalar(
-            select(func.count())
-            .select_from(Console)
-            .where(Console.collection_id.in_(collection_ids))
-        )
-        or 0
+    collection_ids = db.scalars(
+        select(Collection.id).where(Collection.owner_id == owner.id)
+    ).all()
+    item_count = sum(
+        sum(item_counts.values())
+        for type_functions in collection_type_functions.values()
+        for item_counts in type_functions.count_items(db, collection_ids).values()
     )
-    games = (
-        db.scalar(
-            select(func.count())
-            .select_from(Game)
-            .where(Game.collection_id.in_(collection_ids))
-        )
-        or 0
-    )
-    if consoles + games >= MAX_SANDBOX_ITEMS:
+    if item_count >= MAX_SANDBOX_ITEMS:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Demo accounts can have up to {MAX_SANDBOX_ITEMS} items",

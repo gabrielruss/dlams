@@ -1,6 +1,6 @@
 # DLAMS architecture
 
-Last updated: 2026-11-06
+Last updated: 2026-12-03
 
 How the system is put together right now. For status and next steps see
 [`DLAMS-PLAN.md`](../DLAMS-PLAN.md); for why things are this way see
@@ -177,12 +177,14 @@ users ─┬─< collections ─┬─< collection_grants >── users
 | --- | --- |
 | `users` | `username` (unique), bcrypt `hashed_password`, optional unique `email`, `role` (`user`/`admin`/`template`/`sandbox`, check constraint), `is_active`, `created_at`. |
 | `registration_invitations` | `token_hash` (unique), `created_by_id` (RESTRICT), `expires_at`, `redeemed_at`. |
-| `collections` | `owner_id` (CASCADE), `name`, `type` (check constraint; only `video_game`). |
+| `collections` | `owner_id` (CASCADE), `name`, `type` (check constraint; `video_game` or `book`). |
 | `collection_grants` | One row per (collection, user), unique: that user can read the collection. Cascades from both collection and user. |
 | `collection_links` | Read-only share links: `collection_id` (cascades), optional `name` (50), unique random `token` (128 bits), `created_at`. At most 5 per collection, enforced by the API. |
 | `console_labels` | Platform names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. Created from the console or game form; deleted when no console and no game uses them. |
 | `consoles` | One physical console: `collection_id` (CASCADE), required `console_label_id`, `edition`, `condition`. |
 | `games` | One owned game: `collection_id` (CASCADE), required `console_label_id`, `name`, `condition`, `last_played`, `completed`. |
+| `authors` | Author names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. |
+| `books` | One owned book: `collection_id` (CASCADE), required `author_id` (RESTRICT), `title`, `edition`, `format` (`Hardcover` or `Paperback`), `finished_reading`. |
 
 - `condition` is one of `Loose`, `CIB`, `New`, `Item & Box`.
 - Consoles and games reference a label with `RESTRICT`, which is why deleting
@@ -205,19 +207,24 @@ the edge).
 | Edit and delete collections | `PUT /collections/{id}` (rename; body `name` only), `DELETE /collections/{id}` (also deletes its consoles, games, grants, and share links, then any of the owner's console labels nothing else uses) | collection owner, sandboxes included; a grant reader gets 403 |
 | Sharing | `GET`, `POST` (by username), `DELETE` under `/collections/{id}/grants` | collection owner; never a sandbox (no UI yet) |
 | Share links | `GET`, `POST` (optional `name`), `DELETE /{link_id}` under `/collections/{id}/links` | collection owner, sandboxes included |
-| Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, and games; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
+| Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, games, and books; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
 | Video games | `/collections/{id}/consoles` and `/games` (list, create, update, delete) | read: owner or shared; write: owner |
 | Console labels | `GET /console-labels` (the signed-in user's labels) | signed-in |
+| Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
+| Authors | `GET /authors` (the signed-in user's authors) | signed-in |
 | Stats | `GET /collections/video-game-stats` | signed-in; owned and granted collections |
-| Items | `GET /items`: every console and game in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
+| Item counts | `GET /collections/item-counts`: each collection's count per item type, zeros included; one query per item type | signed-in; owned and granted collections |
+| Items | `GET /items`: every console, game, and book in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
 
 Handlers are grouped by module: `app/auth/` (`routes.py`, `admin_routes.py`,
 `utils.py`, `bootstrap_admin.py`) and `app/collections/` (`routes.py`,
 `item_routes.py`, `shared_routes.py`, `permissions.py`, `schemas.py`, and
 one package per collection type: `video_games/` with `console_routes.py`,
 `game_routes.py`, `label_routes.py` (console labels, used by both),
-`stats_routes.py`, `schemas.py`, and `items.py`, the type's part of `GET
-/items`). Lists load each row's label in the same query. Routers are registered
+`stats_routes.py` (unused by the UI; to be deleted), `schemas.py`, and
+`items.py`, the type's part of `GET /items`; `books/` with
+`book_routes.py`, `author_routes.py`, `schemas.py`, and `items.py`; each
+has a `collection_data.py`, below). `item_count_routes.py` is shared. Lists load each row's label in the same query. Routers are registered
 in `app/main.py`.
 
 ## Collection types
@@ -225,14 +232,21 @@ in `app/main.py`.
 A collection has a `type`, and everything type-specific hangs off it.
 
 - **Backend:** a type's routes, schemas, and search items live in its own
-  package under `app/collections/` (`video_games/`); its models stay in
+  package under `app/collections/` (`video_games/`, `books/`); its models stay in
   `app/models/`, where Alembic finds every table. The type is constrained in
-  the database.
+  the database. `collection_types.py` maps each type to its copy, delete,
+  and count functions (in the type's `collection_data.py`), and a test fails
+  if a type is missing.
 - **Frontend:** `collectionWorkspaceResolver.ts` maps a collection type to its
-  workspace component through a typed registry. Adding a type means adding
-  its workspace and stats renderer there; the compiler flags a missing entry.
-- Only `video_game` exists. The shared-fields and inheritance strategy for
-  further types is an open question in the plan.
+  workspace component through a typed registry, and
+  `app/sharedCollectionViews.tsx` maps it to its share-page counts and
+  read-only items (`VideoGameSharedItems`, `BookSharedItems`). Adding a
+  type means adding an entry to each; the compiler flags a missing one.
+- `video_game` is complete; `book` has its whole API, and its UI can create
+  a collection, add, view, edit, and delete books in a drawer, open them
+  from search, and show them on the share page (plan item 11). Each item
+  type is its own table with no shared base table (`docs/decisions.md`,
+  "Each item type has its own table").
 
 ## Frontend layout
 
@@ -245,22 +259,27 @@ dlams-ui/src/
     AppSidebar.tsx           collections, invite drawer, admin link, logout
     PageShell.tsx            page layout: sidebar beside the content column
     SidebarFrame.tsx         desktop aside and phone header, with the logo
+    sharedCollectionViews.tsx  each type's counts and items on the share page
     pages/                   Home, Login, Register, AdminUsers,
                              SharedCollection (the /s/:token link page)
   hooks/                     shared hooks: useFitOnResize, useAuthQueries
                              (current user, login, logout, register, demo
                              session), useSearchMode, useItemDrawer and
-                             useOpenItem (which item's drawer is open)
+                             useOpenItem (which item's drawer is open),
+                             useListSearch (filters a list in place)
   features/                  one folder per feature: components at its root,
                              hooks/ and api/ folders, types.ts, schemas.ts
                              (only the parts it needs)
     admin/                   user management table, hook, API, types
+    books/                   book manager, drawer content, form, details,
+                             list, workspace, hooks; api/ has books and
+                             authors; types.ts and schemas.ts
     auth/                    invite drawer, invitation hook, login and
                              register schemas
     collections/             navigation, workspace dispatch, stats, the Create,
                              Share, and Edit collection drawers, hooks; api/
                              has collections, links, and shared collections
-    search/                  search bar, results panel, matcher, hooks
+    search/                  search bar, results panel, hooks
     video-games/             console and game managers, drawer content,
                              forms, details, workspace, hooks; api/ has the
                              consoles, games, console label, and stats
@@ -268,13 +287,19 @@ dlams-ui/src/
   components/                shared components only
     ListRow.tsx              the item row every type and search use;
                              ItemActions.tsx and ItemDetailRows.tsx beside it
+    CollectionNotices.tsx    demo and read-only notices, for every type
+    PastDatePicker.tsx       form controls every type can use;
+                             PickOrAddCombobox.tsx and OptionSelect.tsx
+                             beside it
     DrawerTitleBar.tsx       drawer title and Close; DrawerBody.tsx and
                              DrawerFooterBar.tsx beside it; PageHeading.tsx
     ui/                      shadcn/ui primitives, base-vega style (alert,
                              button, calendar, card, drawer, field, ...)
-  lib/api/                   fetch client, auth, and items (shared resources)
+  lib/api/                   fetch client, auth, items, and item counts (shared
+                             resources)
   lib/                       queryClient, permissions, dates, routes (app
-                             paths), urlParams, utils
+                             paths), urlParams, searchEntries (the search
+                             matcher), utils
   types/                     shared TypeScript types (user, auth,
                              collections, items)
   test/                      test setup, MSW server, renderApp, axe helper
@@ -286,7 +311,7 @@ code never imports `features/` or `app/`, and a feature never imports
 `app/` or another feature. ESLint's `no-restricted-imports` enforces it
 (`dlams-ui/eslint.config.js`). The one exception is the `collections/`
 files that pick each collection type's pieces, which import
-`video-games/` until plan item 11.
+`video-games/` and `books/`.
 
 Forms open in right-side drawers. Every drawer has the same layout: a
 header with the title and Close only; item actions (Delete, with its trash icon)
@@ -308,9 +333,8 @@ bar with a menu button that opens the same contents in a left drawer
 AT MY STUFF" logo (`components/BrandLogo.tsx`): behind the card on wide screens
 and above it on phones. Both fitted components share the
 `hooks/useFitOnResize.ts` hook; the
-app font is Fira Code and brand colors `teal` and `red` are theme tokens in
-`index.css` (`red` marks the selected collection and the logo D; `teal` is
-unused). The access badge on each sidebar row is a black pill with white text.
+app font is Fira Code and the brand color `red` is a theme token in
+`index.css` (it marks the selected collection and the logo D). The access badge on each sidebar row is a black pill with white text.
 Styling is Tailwind with shadcn/ui; the owner's styling pass is complete, so
 styling changes need approval (see the conventions file for the rule).
 

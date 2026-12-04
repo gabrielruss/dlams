@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { buildSearchEntries, searchEntries } from "./searchEntries"
+import { buildSearchEntries, searchEntries } from "@/lib/searchEntries"
 
 const items = [
   { title: "Halo 3", keywords: ["Xbox 360"] },
