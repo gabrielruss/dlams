@@ -38,11 +38,20 @@ never appended to. History lives in git and `docs/decisions.md`.
   author, required fields, view, edit, delete, read-only, axe). Lint,
   format check, build, 105 UI tests, and the 6a raw-element check pass.
 - **After the drawer:**
-  1. Search: a book result opens its collection but not a drawer yet
-     (`?item=book-<id>` needs the drawer).
+  1. Search: done 2026-12-04, no code change needed (the drawer reads
+     `?item=book-<id>`); a new test in `Search.test.tsx` covers it.
   2. Share page (`app/pages/SharedCollection.tsx`): a shared book
      collection shows empty Consoles and Games boxes. The API already
      sends `books`; the UI's `SharedCollection` type does not have it.
+     Design (owner, 2026-12-04): the page keeps the layout, name, notice,
+     and search field; each type has a read-only piece in its feature
+     (`VideoGameSharedItems`, `BookSharedItems`: cards, counts, match
+     line) picked by type from a typed record. Layer 1 done 2026-12-04:
+     `books` on `SharedCollection`, `bookSearchable` (title; author and
+     edition as keywords, as `books/items.py`), and `searchEntries` and
+     `useListSearch` moved to `lib/` and `hooks/` so each type's piece can
+     use them; lint, format check, build, and 106 UI tests pass. Next:
+     layer 2, the split and the book piece, with tests.
   3. In a separate, later merge, so open tabs do not break: delete the old
      `/collections/video-game-stats` route, its schemas and tests, and the
      unused UI files (`videoGameStats.ts`,

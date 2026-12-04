@@ -249,6 +249,66 @@ describe("search", () => {
     ).toBeInTheDocument()
   })
 
+  it("opens a book result's collection with its drawer open", async () => {
+    signInWithItems([
+      ...items,
+      {
+        type: "book",
+        id: 4,
+        collection_id: 3,
+        collection_name: "Library",
+        title: "Dune",
+        keywords: ["Frank Herbert"],
+        details: ["Paperback"],
+      },
+    ])
+    server.use(
+      http.get(`${api}/collections`, () =>
+        HttpResponse.json({
+          collections: [
+            collection(1, "Retro game shelf"),
+            {
+              id: 3,
+              owner_id: 1,
+              name: "Library",
+              type: "book",
+              access: "owner",
+            },
+          ],
+        }),
+      ),
+      http.get(`${api}/collections/3/books`, () =>
+        HttpResponse.json({
+          books: [
+            {
+              id: 4,
+              title: "Dune",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: "Paperback",
+              finished_reading: null,
+            },
+          ],
+        }),
+      ),
+      http.get(`${api}/authors`, () => HttpResponse.json({ authors: [] })),
+    )
+    const { user } = await openSearch()
+    await screen.findByText("4 results")
+
+    await user.click(screen.getByRole("button", { name: /^View Dune/ }))
+
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("heading", { name: "Dune" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByText("Frank Herbert")).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Library", hidden: true }),
+    ).toBeInTheDocument()
+  })
+
   it("opens from the URL, so a refresh keeps the search", async () => {
     signInWithItems()
     renderApp("/?collection=1&q=halo")

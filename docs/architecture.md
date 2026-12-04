@@ -262,7 +262,8 @@ dlams-ui/src/
   hooks/                     shared hooks: useFitOnResize, useAuthQueries
                              (current user, login, logout, register, demo
                              session), useSearchMode, useItemDrawer and
-                             useOpenItem (which item's drawer is open)
+                             useOpenItem (which item's drawer is open),
+                             useListSearch (filters a list in place)
   features/                  one folder per feature: components at its root,
                              hooks/ and api/ folders, types.ts, schemas.ts
                              (only the parts it needs)
@@ -275,7 +276,7 @@ dlams-ui/src/
     collections/             navigation, workspace dispatch, stats, the Create,
                              Share, and Edit collection drawers, hooks; api/
                              has collections, links, and shared collections
-    search/                  search bar, results panel, matcher, hooks
+    search/                  search bar, results panel, hooks
     video-games/             console and game managers, drawer content,
                              forms, details, workspace, hooks; api/ has the
                              consoles, games, console label, and stats
@@ -294,7 +295,8 @@ dlams-ui/src/
   lib/api/                   fetch client, auth, items, and item counts (shared
                              resources)
   lib/                       queryClient, permissions, dates, routes (app
-                             paths), urlParams, utils
+                             paths), urlParams, searchEntries (the search
+                             matcher), utils
   types/                     shared TypeScript types (user, auth,
                              collections, items)
   test/                      test setup, MSW server, renderApp, axe helper
