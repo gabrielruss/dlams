@@ -69,8 +69,10 @@ never appended to. History lives in git and `docs/decisions.md`.
   seen in a browser). Step 2, in a separate, later merge: delete the old
   `/collections/video-game-stats` route, its schemas and tests, and the
   unused UI files (`videoGameStats.ts`, `useVideoGameCollectionStats.ts`,
-  `VideoGameCollectionStats.tsx`, its type). The books backend is done. Next step: the
-  UI data layer.
+  `VideoGameCollectionStats.tsx`, its type). The books backend is done.
+  UI data layer done 2026-12-03 (`features/books/`: types, API modules,
+  `useBooks`, `useAuthors`, `invalidateBookCollection`; nothing on screen
+  uses it yet). Next step: creating a book collection in the UI.
   Owner's hands-on checks (item 6, phone checks) and the `npm audit`
   items still wait.
 - **What #27 did:** 6b (done): `DrawerTitleBar`, `DrawerBody`,

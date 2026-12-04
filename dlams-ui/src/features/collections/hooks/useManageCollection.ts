@@ -4,6 +4,7 @@ import {
   collectionKeys,
   collectionsApi,
 } from "@/features/collections/api/collections"
+import { authorKeys } from "@/features/books/api/authors"
 import { consoleLabelKeys } from "@/features/video-games/api/consoleLabels"
 import { itemKeys } from "@/lib/api/items"
 import { itemCountKeys } from "@/lib/api/itemCounts"
@@ -29,6 +30,7 @@ function useManageCollection(collectionId: number) {
         queryClient.invalidateQueries({ queryKey: itemCountKeys.all }),
         queryClient.invalidateQueries({ queryKey: itemKeys.all }),
         queryClient.invalidateQueries({ queryKey: consoleLabelKeys.all }),
+        queryClient.invalidateQueries({ queryKey: authorKeys.all }),
       ]),
   })
 
