@@ -130,7 +130,7 @@ the API docs at <http://localhost:8001/docs>, then:
 3. Log in as `demo-user` with `POST /login`.
 4. Call `GET /collections` and confirm the collection appears with
    `"access":"view-only"`.
-5. Call `GET /collections/video-game-stats` to retrieve game and console
+5. Call `GET /collections/item-counts` to retrieve each collection's item
    counts for every collection the signed-in user can access.
 
 To write to a collection, log in as its owner (shared users cannot write),
@@ -148,12 +148,17 @@ then use these endpoints in the API docs:
    exist yet (for example `"PS2"`) creates a label with no console record, so
    a collection with no consoles can still hold games. Names match ignoring
    case.
-4. Confirm `GET /collections/{collection_id}/games` returns the game and that
-   each console response reports `game_count: 1` (games with that label across your collections).
+4. Confirm `GET /collections/{collection_id}/games` returns the game.
 5. Delete one console edition. It should succeed while the other edition
    remains. Deleting the final edition while a game uses its label also
    succeeds, and the label stays because the game uses it. A label is removed
    only once no console and no game uses it.
+
+For a book collection (`"type":"book"`), use
+`POST /collections/{collection_id}/books` with
+`{"title":"Dune","author":"Frank Herbert","edition":null,"format":"Paperback","finished_reading":null}`.
+The author is a name and works like a console label; `GET /authors` lists
+yours. `format` is `Hardcover` or `Paperback`.
 
 Console and game conditions are `Loose`, `CIB`, `New`, and `Item & Box`.
 Optional `last_played` uses `YYYY-MM-DD`. In the UI, collection and item

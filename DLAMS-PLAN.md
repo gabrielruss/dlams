@@ -1,75 +1,36 @@
 # DLAMS plan
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). For the full history up to
 2026-10-09, see [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-12-03)
+## Where we left off (2026-12-04)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-12-03).** Books (item 11) are being built on branch
-  `book-collections`; PR #30 is open, not merged. The last commit is
-  `4268416`. Uncommitted: the book collection screens (the last bullet
-  under "Books: done") and these doc updates. Run `git status` and `git
-  log` first: the owner commits, pushes, and merges, and a push to `main`
-  deploys (docs included). `gh` is installed and logged in; do not watch
-  CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was checked
-  and marked done).
-- **Next step: the book drawer** (add, view, edit, delete). The owner
-  checked the book collection screens in a browser on 2026-12-04 and
-  approved them, and gave the go-ahead for the drawer. Follow the game drawer: `GameManager`,
-  `GameDrawerContent`, `GameForm`, `GameDetails`,
-  `useGameDrawerContent`, and a form schema. Done first (2026-12-04,
-  owner-approved): `LastPlayedPicker` and `ConsoleLabelCombobox` moved to
-  `components/` as `PastDatePicker` and `PickOrAddCombobox` (text and
-  `maxLength` as props); lint, format check, build, and 98 UI tests pass.
-  Then `ConditionSelect` became `components/OptionSelect.tsx`, a select
-  over any fixed list (`options` prop), for the book Format field; the
-  same checks pass. Drawer layer 1 done (2026-12-04, not used by any
-  screen yet): `bookFormSchema` in `features/books/schemas.ts` and
-  `useBookDrawerContent`, copied from the game versions. Layer 2 done
-  (2026-12-04, not yet tried in a browser): `BookManager` (Add book, the
-  drawer, rows that open it), `BookDrawerContent`, `BookForm`,
-  `BookDetails`; 7 new tests in `BooksWorkspace.test.tsx` (add with a new
-  author, required fields, view, edit, delete, read-only, axe). Lint,
-  format check, build, 105 UI tests, and the 6a raw-element check pass.
-- **After the drawer:**
-  1. Search: done 2026-12-04, no code change needed (the drawer reads
-     `?item=book-<id>`); a new test in `Search.test.tsx` covers it.
-  2. Share page (`app/pages/SharedCollection.tsx`): a shared book
-     collection shows empty Consoles and Games boxes. The API already
-     sends `books`; the UI's `SharedCollection` type does not have it.
-     Design (owner, 2026-12-04): the page keeps the layout, name, notice,
-     and search field; each type has a read-only piece in its feature
-     (`VideoGameSharedItems`, `BookSharedItems`: cards, counts, match
-     line) picked by type from a typed record. Layer 1 done 2026-12-04:
-     `books` on `SharedCollection`, `bookSearchable` (title; author and
-     edition as keywords, as `books/items.py`), and `searchEntries` and
-     `useListSearch` moved to `lib/` and `hooks/` so each type's piece can
-     use them; lint, format check, build, and 106 UI tests pass. Layer 2 done
-     2026-12-04 (not yet tried in a browser): `app/sharedCollectionViews.tsx`
-     (per type: `itemCounts` and `renderItems`), `VideoGameSharedItems`
-     (the old middle of the page, unchanged), `BookSharedItems`; the page
-     owns the search field and passes `renderSearch` so each type reports
-     its match counts. 3 new tests in `SharedCollection.test.tsx`. Lint,
-     format check, build, 109 UI tests, and the 6a check pass. With this,
-     books are complete apart from the browser checks.
-  3. In a separate, later merge, so open tabs do not break: delete the old
+- **Status (2026-12-04).** Books (item 11) are complete on branch
+  `book-collections`; PR #30 is open, not merged. Run `git status` and
+  `git log` first: the owner commits, pushes, and merges, and a push to
+  `main` deploys (docs included). `gh` is installed and logged in; do not
+  watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
+  checked and marked done).
+- **Next step: the owner merges #30** (database backup first; see below).
+- **After the merge:**
+  1. In a separate, later merge, so open tabs do not break: delete the old
      `/collections/video-game-stats` route, its schemas and tests, and the
      unused UI files (`videoGameStats.ts`,
      `useVideoGameCollectionStats.ts`, `VideoGameCollectionStats.tsx`, its
-     type) and `VideoGameCounts.tsx` (since 2026-12-04 only the stats component uses it).
-  4. Once books are merged: restructure the docs (item 19).
-  5. Then tags (item 18; the owner will discuss the details first).
+     type) and `VideoGameCounts.tsx` (only the stats component uses it).
+  2. Restructure the docs (item 19).
+  3. Then tags (item 18; the owner will discuss the details first).
 - **Books: done** (all on `book-collections`):
   - Registry: `collections/collection_types.py` maps each `CollectionType`
-    to its copy, delete, and count functions; `sandbox.py`,
-    `delete_collection`, and the counts use it. A test fails if a type is
-    missing.
+    to its copy, delete, and count functions; `sandbox.py` (the copy and
+    the 30-item limit), `delete_collection`, and the counts use it. A test
+    fails if a type is missing.
   - Tables `authors` and `books`, migration `c5e8b2f7d913`. Routes for
     books and `GET /authors`. An item in the wrong type of collection gets
     a 409 (`require_collection_type`).
@@ -78,16 +39,24 @@ never appended to. History lives in git and `docs/decisions.md`.
   - `GET /items` and `GET /shared/{token}` include books. `GET
     /collections/item-counts` covers every type; the sidebar and the
     delete confirm use it (`useCollectionItemCounts`, `countText`).
-  - UI data layer in `features/books/`: types, API modules, `useBooks`,
-    `useAuthors`, `invalidateBookCollection`.
-  - Screens: a Type select in the Create collection form, a read-only book
-    list (`BooksWorkspace`, `BookList`), and `CollectionNotices`
-    (`components/`), shared with the video-game workspace.
-- **What is verified.** Run by Claude: 98 UI tests, lint, format check,
-  type check, and build (2026-12-03, on the uncommitted tree); 127 backend
-  tests and Ruff (2026-12-02; no backend change since). The migration ran
-  up, down, and up on a throwaway local Postgres (2026-12-02). The owner
-  checked the book collection screens in a browser (2026-12-04): good.
+  - UI in `features/books/`: types, API modules, `useBooks`, `useAuthors`,
+    `invalidateBookCollection`, `bookFormSchema`, `useBookDrawerContent`,
+    `BooksWorkspace`, `BookManager`, `BookDrawerContent`, `BookForm`,
+    `BookDetails`, `BookList`, `BookSharedItems`, `bookSearchable`.
+  - Shared pieces built for books (the "generic from the start" rule,
+    2026-12-04): `PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`, and
+    `CollectionNotices` in `components/`; `searchEntries` in `lib/` and
+    `useListSearch` in `hooks/`.
+  - Search opens a book's drawer through `?item=book-<id>` with no
+    book-specific code. The share page picks each type's counts and items
+    from `app/sharedCollectionViews.tsx` (`VideoGameSharedItems`,
+    `BookSharedItems`).
+- **What is verified.** Run by Claude on 2026-12-04: 109 UI tests, lint,
+  format check, type check and build, the 6a raw-element check, 127
+  backend tests, and Ruff. The migration ran up, down, and up on a
+  throwaway local Postgres (2026-12-02). The owner checked the book
+  collection screens, the book drawer, and the share page in a browser
+  (2026-12-04): good.
 - **Before merging #30:** take a database backup; the API container runs
   the migration on startup. Downgrading it deletes book collections.
 - **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
@@ -245,8 +214,8 @@ workflow on a self-hosted runner (`.github/workflows/deploy.yml`).
   first admin (`python -m app.auth.bootstrap_admin`).
 - **Operations:** nightly database backup on the host with a tested restore
   (see Known issues for its limits).
-- **Collections and access:** users own multiple typed collections (type
-  `video_game` only). Owners share a collection read-only with other users
+- **Collections and access:** users own multiple typed collections
+  (`video_game`; `book` on `book-collections`, PR #30). Owners share a collection read-only with other users
   (deployed 2026-10-17: previously there were also `edit` and
   `demo` grant modes). Only the owner writes; global admin has no implicit
   collection access.
@@ -314,7 +283,7 @@ workflow on a self-hosted runner (`.github/workflows/deploy.yml`).
 
 - Sharing with a user by username has an API but no screen (item 10a).
 - Deleting a user (admins can only deactivate; item 9a).
-- Item types other than video games.
+- Item types other than video games and books.
 - Item images (item 12).
 - Moving items between collections (item 13) and finding duplicates (item 14).
 
