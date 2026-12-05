@@ -11,22 +11,23 @@ The current state of the project. For why things are the way they are, see
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-12-04).** Books (item 11) are complete on branch
-  `book-collections`; PR #30 is open, not merged. Run `git status` and
+- **Status (2026-12-04).** Books (item 11) are complete and merged (PR
+  #30). Run `git status` and
   `git log` first: the owner commits, pushes, and merges, and a push to
   `main` deploys (docs included). `gh` is installed and logged in; do not
   watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
   checked and marked done).
-- **Next step: the owner merges #30.**
-- **After the merge:**
-  1. In a separate, later merge, so open tabs do not break: delete the old
+- **Next steps, in order:**
+  1. In a separate merge, so open tabs do not break: delete the old
      `/collections/video-game-stats` route, its schemas and tests, and the
      unused UI files (`videoGameStats.ts`,
      `useVideoGameCollectionStats.ts`, `VideoGameCollectionStats.tsx`, its
      type) and `VideoGameCounts.tsx` (only the stats component uses it).
   2. Restructure the docs (item 19).
-  3. Then tags (item 18; the owner will discuss the details first).
-- **Books: done** (all on `book-collections`):
+  3. Wishlist (item 20), with part of moving items between collections
+     (item 13). Design it with the owner first.
+  4. Then tags (item 18).
+- **Books: done** (merged in #30):
   - Registry: `collections/collection_types.py` maps each `CollectionType`
     to its copy, delete, and count functions; `sandbox.py` (the copy and
     the 30-item limit), `delete_collection`, and the counts use it. A test
@@ -1470,7 +1471,8 @@ is next, then the sharing UI, then search.
     Console labels belong to the owner, so they move with no change. An
     item moved out of a shared collection leaves its share links. Open:
     one item at a time from its edit drawer (a collection picker; needs the
-    shadcn `select`) or several at once.
+    shadcn `select`) or several at once. Part of it is built with the
+    wishlist (item 20, owner, 2026-12-04); which part is settled there.
 14. **Duplicate item finder** (owner, 2026-10-31; later). Lists items that
     look like duplicates across the owner's collections, for example the
     same game name and console label. Not designed. Notes: reuse search's
@@ -1527,8 +1529,12 @@ is next, then the sharing UI, then search.
     `SidebarTrigger` at every width, frame first, then the footer links as
     `SidebarMenuButton`, then (owner decides) the collection list.
 
-18. **Tags** (owner, 2026-12-02; the next feature after books, item 11).
-    Not designed; the owner will discuss the details first.
+18. **Tags** (owner, 2026-12-02; after the wishlist, item 20, since
+    2026-12-04). Not designed. Tags are labels the owner picks, many per
+    item, that the app only searches and filters by ("signed",
+    "favorite"). Anything the app must act on is a status instead (see
+    item 20). "Games to sell" stays a collection for now: share links are
+    per collection, so a buyer can get a link to just that list.
 
 19. **Restructure the docs** (owner, 2026-12-04; after books are merged,
     on its own branch, docs only). Reading every doc at the start of a
@@ -1548,6 +1554,21 @@ is next, then the sharing UI, then search.
        them; the deployment README when running the app; archives only
        for history.
     Target: a session start of about 15,000 to 20,000 tokens.
+
+20. **Wishlist** (owner, 2026-12-04; the next feature, before tags).
+    Items the owner wants but does not own yet, kept in the collection
+    they would join. Decided (owner, 2026-12-04; `docs/decisions.md`,
+    "Wishlist is a status, not a tag"): a wishlist per collection, not one
+    global list; a wanted item is a status on the item, not a tag; built
+    together with part of item 13 (moving items between collections).
+    Proposed, not yet confirmed: a Wishlist section beside each
+    collection's list; wanted items left out of counts and share pages;
+    fields that only make sense once owned (a game's condition) optional
+    while wanted; a "Got it" action that makes the item owned and asks for
+    anything missing. Open: which part of item 13 comes with it (for
+    example, choosing a different collection when marking an item owned),
+    whether wanted items appear in search, and how the status is stored
+    (a column on each item table).
 
 ## Known issues
 
