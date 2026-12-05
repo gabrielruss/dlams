@@ -426,6 +426,20 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 
 ## Domain model
 
+### Wishlist is a status, not a tag — 2026-12-04
+- An item the owner wants but does not own is marked by a status on the
+  item, in the collection it would join; each collection has its own
+  wishlist. Tags (plan item 18) are for labels the app only searches and
+  filters by.
+- Reason: a wanted item behaves differently from an owned one: it should
+  not count as owned, should not show on a share link as owned, and some
+  fields (a game's condition) do not apply until it is owned. As a tag,
+  every one of those places would need a special case for one tag name.
+- Chosen over one global wishlist (the owner knows which collection a
+  wanted item belongs to) and over a separate wishlist collection per
+  type (getting an item would mean deleting and re-adding it until items
+  can move between collections).
+
 ### Console labels belong to the owner; items belong to collections — 2026-10-16
 - A console label (a platform name such as `Xbox 360`) belongs to a user, the
   owner of the collections that use it, and is reused across that user's

@@ -212,7 +212,6 @@ the edge).
 | Console labels | `GET /console-labels` (the signed-in user's labels) | signed-in |
 | Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
 | Authors | `GET /authors` (the signed-in user's authors) | signed-in |
-| Stats | `GET /collections/video-game-stats` | signed-in; owned and granted collections |
 | Item counts | `GET /collections/item-counts`: each collection's count per item type, zeros included; one query per item type | signed-in; owned and granted collections |
 | Items | `GET /items`: every console, game, and book in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
 
@@ -220,8 +219,7 @@ Handlers are grouped by module: `app/auth/` (`routes.py`, `admin_routes.py`,
 `utils.py`, `bootstrap_admin.py`) and `app/collections/` (`routes.py`,
 `item_routes.py`, `shared_routes.py`, `permissions.py`, `schemas.py`, and
 one package per collection type: `video_games/` with `console_routes.py`,
-`game_routes.py`, `label_routes.py` (console labels, used by both),
-`stats_routes.py` (unused by the UI; to be deleted), `schemas.py`, and
+`game_routes.py`, `label_routes.py` (console labels, used by both), `schemas.py`, and
 `items.py`, the type's part of `GET /items`; `books/` with
 `book_routes.py`, `author_routes.py`, `schemas.py`, and `items.py`; each
 has a `collection_data.py`, below). `item_count_routes.py` is shared. Lists load each row's label in the same query. Routers are registered
@@ -282,8 +280,8 @@ dlams-ui/src/
     search/                  search bar, results panel, hooks
     video-games/             console and game managers, drawer content,
                              forms, details, workspace, hooks; api/ has the
-                             consoles, games, console label, and stats
-                             modules; types.ts and schemas.ts
+                             consoles, games, and console label modules;
+                             types.ts and schemas.ts
   components/                shared components only
     ListRow.tsx              the item row every type and search use;
                              ItemActions.tsx and ItemDetailRows.tsx beside it

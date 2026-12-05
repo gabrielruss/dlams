@@ -16,13 +16,11 @@ from app.collections.shared_routes import shared_router
 from app.collections.video_games.console_routes import consoles_router
 from app.collections.video_games.game_routes import games_router
 from app.collections.video_games.label_routes import console_labels_router
-from app.collections.video_games.stats_routes import video_game_stats_router
 
 app = FastAPI()
 
 app.include_router(auth_router)
 app.include_router(admin_users_router)
-app.include_router(video_game_stats_router)
 app.include_router(console_labels_router)
 app.include_router(item_counts_router)
 app.include_router(collections_router)
