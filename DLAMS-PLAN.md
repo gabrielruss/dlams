@@ -19,16 +19,16 @@ never appended to. History lives in git and `docs/decisions.md`.
   watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
   checked and marked done).
 - **Next steps, in order:**
-  1. Done 2026-12-04 on `stats-cleanup-and-docs`: deleted the old
-     `/collections/video-game-stats` route, its schemas and test, and the
-     unused UI files (`videoGameStats.ts`, `useVideoGameCollectionStats.ts`,
-     `VideoGameCollectionStats.tsx`, `VideoGameCounts.tsx`, the type). 126
-     backend tests, Ruff, lint, format check, build, and 109 UI tests
-     pass.
-  2. Restructure the docs (item 19).
-  3. Wishlist (item 20), with part of moving items between collections
+  1. Wishlist (item 20), with part of moving items between collections
      (item 13). Design it with the owner first.
-  4. Then tags (item 18).
+  2. Then tags (item 18).
+- **Done on `stats-cleanup-and-docs`** (2026-12-04 and 2026-12-05, not
+  merged yet): the old `/collections/video-game-stats` route and its
+  unused UI files are deleted (126 backend tests, Ruff, lint, format
+  check, build, and 109 UI tests pass), and the docs are restructured
+  (item 19, now in the archive): finished work lives in `docs/archive/`
+  and `.private/ops-notes-history.md`, and `CLAUDE.md` says which docs
+  to read when.
 - **Books: done** (merged in #30); what was built is in the archive
   ("Books").
 - **What is verified.** Run by Claude on 2026-12-04: 109 UI tests, lint,
@@ -365,27 +365,6 @@ The working order is in "Where we left off".
     "favorite"). Anything the app must act on is a status instead (see
     item 20). "Games to sell" stays a collection for now: share links are
     per collection, so a buyer can get a link to just that list.
-
-19. **Restructure the docs** (owner, 2026-12-04; on
-    `stats-cleanup-and-docs` with the stats cleanup, owner's call). Reading every doc at the start of a
-    session takes about 250 KB (roughly 60,000 tokens), mostly history.
-    Nothing is deleted; history moves to files read only when needed.
-    1. Trim this file to "Where we left off", the open "Next up" items,
-       Known issues, and Open questions; move finished items, the
-       milestone, the interview checkpoint, and old verification baselines
-       to `docs/archive/plan-history.md`. **Done 2026-12-04:** 1,644
-       lines to about 470 (103 KB to 29 KB); every moved line is in the
-       archive word for word.
-    2. Move superseded entries and long "tried and dropped" notes from
-       `docs/decisions.md` to `docs/archive/decisions-history.md`.
-    3. Move the finished cutover runbook and old logs in
-       `.private/ops-notes.md` to a history section or a second private
-       file.
-    4. Change the reading order in `CLAUDE.md`: always the plan and the
-       conventions file; architecture and decisions when the work needs
-       them; the deployment README when running the app; archives only
-       for history.
-    Target: a session start of about 15,000 to 20,000 tokens.
 
 20. **Wishlist** (owner, 2026-12-04; the next feature, before tags).
     Items the owner wants but does not own yet, kept in the collection

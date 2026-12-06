@@ -1,8 +1,9 @@
 # DLAMS decisions
 
 Dated record of decisions and their reasons. Newest first within each group.
-An entry marked **Superseded** is kept for history only; the entry that
-replaces it is named. Proposals and open questions live in
+Superseded entries, and entries for finished one-off priorities, are in
+[`archive/decisions-history.md`](./archive/decisions-history.md); an entry
+named here but not found is there. Proposals and open questions live in
 [`DLAMS-PLAN.md`](../DLAMS-PLAN.md), not here.
 
 ## Repository and delivery
@@ -56,18 +57,6 @@ replaces it is named. Proposals and open questions live in
   design. What stays out of tracked files is anything else about the host: IP
   addresses, paths, the network layout, and credentials.
 
-### Sharing UI and browser-local demo editing come first after launch — 2026-10-27
-- With the portfolio milestone complete, the first follow-ups are the sharing
-  screen (an owner can share a collection by username) and browser-local demo
-  editing (a demo visitor can edit in their own browser, never at the API). The
-  owner considers both critical missing features.
-- Search was added to the roadmap on 2026-10-28. **Reordered 2026-10-29
-  (owner):** browser-local demo editing comes first, right after the backup
-  restore test, then the sharing UI, then search.
-- **Supersedes** the 2026-10-14 decision to move them after the milestone,
-  which is now reached. The deferred API upgrades, off-device backups, and
-  further item types stay deferred.
-
 ### Ruff lints and formats the backend — 2026-10-30
 - Ruff (pinned in `dlams-fastapi/requirements-dev.txt`, so the production
   image does not install it) replaces nothing: there was no backend linter or
@@ -97,21 +86,6 @@ replaces it is named. Proposals and open questions live in
   is deferred, not rejected; the script already supports a push destination.
 - Reason: the data is a small, single-owner collection that can be re-entered,
   and the extra moving part was not worth it yet.
-
-### Portfolio-ready checkpoint before further features — 2026-10-14
-- The next goal is a state the owner can link from a portfolio site and show
-  to potential employers, reached as soon as possible. It is defined in
-  `DLAMS-PLAN.md` ("Milestone: portfolio-ready") and reorders "Next up":
-  deploy and demo provisioning, demo sign-in, a mobile-friendly styling pass,
-  CI and light tests, and a README with screenshots come first.
-- Grant management UI, browser-local demo editing, and further item types move
-  after the milestone. They are real features, but a visitor signed in as the
-  demo user cannot see the owner-only grants screen, and local editing and a
-  second item type cost more than the milestone needs.
-- Reason: the owner is actively applying for jobs. A live, working,
-  well-presented demo plus visible engineering practice (CI, tests, docs)
-  does more for that than additional features.
-- The deferred API dependency upgrades and automated backups stay deferred.
 
 ### Old per-repo repositories stay, private — 2026-10-12
 - The three pre-monorepo repositories are not being deleted. They were made
@@ -279,12 +253,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   **Supersedes** the GET-only rule in "Demo accounts: an admin-assigned role,
   GET-only at the API" (2026-10-14).
 
-### Superseded: Browser-local demo editing — 2026-10-29
-- **Superseded** the same day by "Demo sessions: a temporary sandbox account
-  per visitor". Never deployed. It was built twice, first as a list of changes
-  laid over the API data and then as a stand-in API over a `localStorage`
-  copy, and removed in favor of a real, private copy on the server.
-
 ### All sharing is read-only — 2026-10-16
 - Sharing a collection gives another user read access and nothing else. There
   is no `edit` or `demo` grant: the collection owner is the only user who ever
@@ -302,40 +270,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 - **Supersedes** the grant modes in "Collection ownership and grants"
   (2026-10-04) and resolves the open question about the `demo` grant mode.
   Admins still have no implicit access to collections they do not own.
-
-### Demo accounts: an admin-assigned role, GET-only at the API — 2026-10-14
-- **Superseded 2026-10-29:** the role is now `template` and is no longer
-  read-only (see "The `demo` role is renamed `template`").
-- A demo account is a user whose role is `demo` (alongside `user` and
-  `admin`). Only an admin can set it, from admin user management, by changing
-  an existing account's role between `user` and `demo`. No invitation
-  produces one, nothing creates one directly, and the API never sets or
-  clears `admin` this way. Other users never see the option.
-- Demo content is entered by hand: register the account as an ordinary user
-  from an invitation, add the collection and items through the normal UI,
-  then switch the role to `demo`. Switching back to `user` allows editing the
-  content later. A seed script was considered and deferred as too much for
-  now.
-- In the sharing area a demo account can only grant read-only access, so the
-  access-mode control is not shown to it at all (no greyed-out option and no
-  helper text).
-- A demo account is read-only at the API: any request from it other than
-  `GET`, `HEAD`, or `OPTIONS` returns 403, including creating collections.
-  The check lives once, in `get_current_user`. Login, logout, and register do
-  not use it, so there are no named exceptions.
-- A demo account owns its demo collection, so the owner-scoped sharing screen
-  can show real grants. Visitors will eventually use the app as if it were a
-  full account, but their edits are saved only in their browser and never
-  reach the API. That is the difference from a `view-only` grant.
-- Reason: demo credentials are public, so the API must give them no write
-  path at all, not just no write path into one collection.
-- **Supersedes** parts of "Collection ownership and grants" (2026-10-04): the
-  global `demo` role dropped then returns with a different meaning
-  (admin-created, GET-only), and the demo collection is owned by the demo
-  account instead of being a main-account collection with a `demo` grant. The
-  `demo` grant mode is now redundant; whether to remove it is an open
-  question in the plan. Built 2026-10-15 (role, admin switch, and the API
-  check); deployed 2026-10-17.
 
 ### Admins can deactivate a user; delete is deferred — 2026-10-12
 - Admin user management deactivates and reactivates accounts. A deactivated
@@ -356,20 +290,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 - **Supersedes** "Admins can deactivate or delete a user" (same day), which
   superseded "deactivate, not delete" (same day).
 
-### Superseded: Admins can deactivate or delete a user — 2026-10-12
-- Replaced the same day by "deactivate; delete is deferred".
-
-### Superseded: Removing a user's access means deactivating, not deleting — 2026-10-12
-- **Superseded** the same day by "Admins can deactivate a user; delete is deferred".
-- Admin user management deactivates an account instead of deleting it. A
-  deactivated user cannot log in or use an existing session, but their
-  account, collections, and grants stay intact and the action is reversible.
-- Reason: deleting a user forces decisions about what happens to their
-  collections and grants. Authentication already looks the user up on every
-  request, so a deactivation flag takes effect immediately.
-- Consequence: needs a new column on `users` and a forward migration, plus an
-  active check in `get_current_user` and at login. Not built yet.
-
 ### Invites, grants, and user management are separate features — 2026-10-12
 - An invitation only creates an account (always role `user`). It never
   carries a collection grant. Invites stay admin-only.
@@ -381,6 +301,10 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   screen, scoped to the owner (not admin-only). Admins get a separate
   user-management screen so a user's access can be removed from the UI rather
   than the database.
+- **Revised 2026-10-30:** no grants screen was built. Sharing with a user
+  has an API only (plan item 10a), and the UI shares by link (see "Sharing
+  by link, and seven-day demo sandboxes"). The admin screen is
+  `/admin/users`.
 
 ### Invite-only registration — 2026-10-09
 - **Supersedes** "keep public registration" (2026-10-04).
@@ -393,36 +317,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 - The first admin is created by an operator-run command inside the API
   environment. Production cookies are `Secure`.
 - Reason: public self-service signup was unnecessary for a single-owner app.
-
-### Collection ownership and grants — 2026-10-04
-- Global roles are `user` and `admin`. `admin` is for app-wide user
-  management and grants no implicit access to other users' collections.
-- Any user may own multiple collections. Per collection and user there is
-  one grant mode: `edit`, `view-only`, or `demo`.
-- `edit` allows persistent writes; `view-only` allows reads; `demo` allows
-  reads and, later, browser-local edits only. The API denies writes for
-  `view-only` and `demo`.
-- The owner's main account owns both a private collection and a separate
-  curated demo collection; a `demo-user` account receives a `demo` grant to
-  the demo collection only.
-- **Supersedes** a global `demo` role (2026-10-04) and the earlier
-  owner-only-write roadmap. `demo` is a property of a grant, not of an
-  account.
-- **Partly superseded 2026-10-14** by "Demo accounts: an admin-assigned role,
-  GET-only at the API": a `demo` role returns, and the demo account owns the
-  demo collection.
-- **Superseded 2026-10-16** by "All sharing is read-only": the `edit`,
-  `view-only`, and `demo` grant modes no longer exist.
-
-### Demo behavior — 2026-10-02
-- **Partly superseded 2026-10-29** by "Demo sessions: a temporary sandbox
-  account per visitor": demo credentials are no longer public, and visitors
-  edit a server-side copy instead of a browser-local one.
-- Demo credentials are public and carry no authority; server-side
-  authorization alone protects persistent writes.
-- Demo visitors may eventually edit a browser-local copy that survives
-  refresh and can be reset to the source collection. Those edits must never
-  become database writes.
 
 ## Domain model
 
@@ -526,6 +420,10 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   renderer (2026-10-08).
 - ~~**Open:** database and ORM inheritance strategy and the shared item name.~~
   Settled 2026-11-30: "Each item type has its own table".
+- **Revised 2026-12-04:** `book` is the second type. A type registers in
+  `collection_types.py` (backend), `collectionWorkspaceResolver.ts`, and
+  `app/sharedCollectionViews.tsx`; there is no per-type stats renderer
+  since "One counts endpoint for every collection type".
 
 ### Video-game rules — 2026-10-05
 - **Console records** represent physical devices: a console label (for
@@ -609,21 +507,9 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   `rounded-md`, bordered fields on a white background, 24px card spacing).
 - To check a component against the registry:
   `https://ui.shadcn.com/r/styles/base-vega/<name>.json`.
-- **Supersedes** the style choice in "shadcn style is `base-nova`" (below);
-  its notes on keeping our theme still apply.
-
-### shadcn style is `base-nova`, with our own theme kept — 2026-11-05
-- The project was on `new-york`, which has no Base UI version, so `shadcn add`
-  kept delivering Radix components during the move to Base UI. The owner chose
-  to fix that now rather than at the end of the migration, and to stay on
-  shadcn rather than change component libraries.
-- Done with `npx shadcn@latest init --base base --preset nova --force
-  --no-reinstall`, which leaves existing components alone.
-- That command also replaces the theme tokens and font. Those were restored;
-  kept are the style, `@import "shadcn/tailwind.css"` and the `shadcn` package
-  (Base components use its variants), and `lib/utils.ts` re-exporting `cn`.
-  Re-running `init` or `apply` will replace the theme again.
-- New components may look like `base-nova` until their classes are adjusted.
+- **Supersedes** the style choice in "shadcn style is `base-nova`"
+  (archived). Re-running `init` or `apply` replaces our theme tokens and
+  font; add components with `add`.
 
 ### Search covers your own collections, and share links — 2026-10-31
 - Signed in, search always covers every collection the user owns, with no
@@ -684,6 +570,12 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   `.github/copilot-instructions.md`. Older code is converted in plan items
   6a (UI) and 6d (backend), not as drive-by edits; new code follows the
   rules even inside an unconverted file.
+- **Revised 2026-11-05 to 2026-11-21:** fields use shadcn `Field`
+  (`Controller` > `Field` > `FieldLabel`), which replaced `Form` in the
+  move to Base UI; form schemas live in each feature's `schemas.ts`; and
+  destructive actions are `variant="destructive"` (the current shadcn
+  button's tinted red). The current rules are in
+  `.github/copilot-instructions.md`.
 
 ### Copy buttons confirm briefly — 2026-10-31
 - "Copy link" reads "Copied" for 2 seconds, then resets, and a visually
@@ -806,7 +698,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   and a smaller copy of the login logo in the sidebar header. The owner
   chose the wordmark.
 
-
 ### Generated shadcn files may be edited, with the owner's approval — 2026-10-26
 - Editing a file the shadcn CLI generated is allowed when the owner approves
   it. Shadcn's docs call it open code ("The top layer of your component code
@@ -845,26 +736,6 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 - **Supersedes** the "default input border is about 1.2:1" finding in the
   plan's accessibility item.
 
-### Combobox popups render inside their drawer through a `container` prop — 2026-10-17
-- **Superseded 2026-11-05:** with the drawer on Base UI, picking an option
-  no longer closes it (owner-checked on desktop and in the iOS Simulator), so
-  the `container` prop and the drawer ref wiring were removed.
-- A combobox popup renders in a portal outside the drawer, so a click on an
-  option can count as an outside click and close the drawer. `ComboboxContent`
-  in the generated `combobox.tsx` accepts a `container` prop for the portal,
-  and the console and game drawers pass a ref on their `DrawerContent`
-  through `ConsoleLabelCombobox`.
-- This is a local edit to a generated shadcn file (see the 2026-10-26 entry
-  below for the rule). A reinstall removes it, and `tsc` then fails on the `container` prop, which points at what to
-  re-apply.
-- Tried and dropped: an `onInteractOutside` handler that matches the popup
-  with a selector (fragile), a drawer wrapper component with the same handler,
-  and Base UI's `inline` list (always open, so it does not scale to many
-  consoles). A combobox popup shell composed in our own file would avoid the
-  edit but duplicates the generated popup markup.
-- The drawer-dismissal cause was never confirmed in a browser or from the
-  library docs.
-
 ### Leave the shadcn CLI's `cn` import alone — 2026-10-14
 - The shadcn CLI generates `import { cn } from "cn"` and adds the `cn` npm
   package (a drop-in for clsx plus tailwind-merge). Removing the package the
@@ -875,34 +746,3 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   components keep using `@/lib/utils`; the two helpers do the same job.
 - Reason: the CLI re-adds it on every component install, so fighting it costs
   more than the small duplication.
-
-- Prefer feature/domain-focused files; keep route pages structural.
-  Separate API modules by resource.
-- Nontrivial component workflows (loading, state, mutations) live in focused
-  custom hooks.
-- Create/edit forms open in a right-side drawer, one drawer at a time, with
-  visibility state local to the feature. Destructive actions stay
-  confirmations.
-- Use React Hook Form for submitted data-entry forms.
-- Server state lives in TanStack Query; destructure the fields a component
-  uses and derive views with `select` or a feature hook. Do not mirror query
-  data in React state. Zustand only for genuinely shared client state
-  (superseded 2026-10-14: Zustand was unused and removed; see the plan's
-  open questions for the demo overlay).
-- Keep authorization rules in shared helpers (for example
-  `canWriteCollection`); the API remains authoritative.
-- Avoid `void` on promises unless a lint rule or fire-and-forget boundary
-  needs it.
-- Ask before changing styling after the owner's styling pass, and before
-  installing packages or running the shadcn CLI.
-- Backend tests use `unittest`. Add tests only where they protect
-  authentication, authorization, or persistent-data boundaries.
-- Frontend testing, when added (2026-10-12), stays light: few tests, mostly
-  integration, asserting on user-visible behavior rather than implementation
-  details. Static checks (TypeScript, ESLint) carry the rest.
-- Testing reference point (2026-10-26): Kent C. Dodds, "Write tests. Not too
-  many. Mostly integration." (https://kentcdodds.com/blog/write-tests) is the
-  guide for when to write a test and which kind: the testing trophy, no
-  coverage target, no implementation-detail tests, minimal mocking. The rules
-  are in `.github/copilot-instructions.md` ("Testing"). This sharpens the
-  entry above; it does not supersede it.

@@ -1240,3 +1240,34 @@ is next, then the sharing UI, then search.
     /collections/item-counts`), the searchable fields written in both Python and
     TypeScript (item 8a), and each type's drawer content component and
     hook (item 8d).
+
+## Docs restructure (item 19), done 2026-12-05
+
+19. **Restructure the docs** (owner, 2026-12-04; on
+    `stats-cleanup-and-docs` with the stats cleanup, owner's call). Reading every doc at the start of a
+    session takes about 250 KB (roughly 60,000 tokens), mostly history.
+    Nothing is deleted; history moves to files read only when needed.
+    1. Trim this file to "Where we left off", the open "Next up" items,
+       Known issues, and Open questions; move finished items, the
+       milestone, the interview checkpoint, and old verification baselines
+       to `docs/archive/plan-history.md`. **Done 2026-12-04:** 1,644
+       lines to about 470 (103 KB to 29 KB); every moved line is in the
+       archive word for word.
+    2. Move superseded entries and long "tried and dropped" notes from
+       `docs/decisions.md` to `docs/archive/decisions-history.md`.
+       **Done 2026-12-05:** 10 superseded or finished entries and the
+       loose 2026-10-14 conventions list moved (56 KB to 45 KB); entries
+       that stayed were not reworded.
+    3. Move the finished cutover runbook and old logs in
+       `.private/ops-notes.md` to a history section or a second private
+       file. **Done 2026-12-05:** `.private/ops-notes-history.md` (git-
+       ignored) holds the cutover, its runbook, and the old log word for
+       word; `ops-notes.md` went from 19 KB to 6 KB, with a short "Things
+       to know" list of the facts from those sections that still apply.
+    4. Change the reading order in `CLAUDE.md`: always the plan and the
+       conventions file; architecture and decisions when the work needs
+       them; the deployment README when running the app; archives only
+       for history. **Done 2026-12-05:** a session
+       start went from about 252 KB (roughly 63,000 tokens) to about 64 KB
+       (roughly 16,000 tokens).
+    Target: a session start of about 15,000 to 20,000 tokens.
