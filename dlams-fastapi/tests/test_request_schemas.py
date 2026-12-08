@@ -25,6 +25,7 @@ from app.collections.video_games.schemas import (
     GameCreate,
     GameUpdate,
 )
+from app.models import ItemStatus
 from app.schemas import RequestSchema
 
 console_body = {
@@ -110,6 +111,36 @@ class RequestSchemaTests(unittest.TestCase):
                     schema.model_validate({**body, "unexpected": "value"})
                 self.assertEqual(
                     raised.exception.errors()[0]["type"], "extra_forbidden"
+                )
+
+    def test_an_update_must_say_its_status(self) -> None:
+        for schema, body in (
+            (ConsoleUpdate, console_body),
+            (GameUpdate, game_body),
+            (BookUpdate, book_body),
+        ):
+            with self.subTest(schema=schema.__name__):
+                without_status = {
+                    field: value for field, value in body.items() if field != "status"
+                }
+                with self.assertRaises(ValidationError) as raised:
+                    schema.model_validate(without_status)
+                error = raised.exception.errors()[0]
+                self.assertEqual(error["type"], "missing")
+                self.assertEqual(error["loc"], ("status",))
+
+    def test_a_new_item_is_owned_unless_it_says_otherwise(self) -> None:
+        for schema, body in (
+            (ConsoleCreate, console_body),
+            (GameCreate, game_body),
+            (BookCreate, book_body),
+        ):
+            with self.subTest(schema=schema.__name__):
+                without_status = {
+                    field: value for field, value in body.items() if field != "status"
+                }
+                self.assertEqual(
+                    schema.model_validate(without_status).status, ItemStatus.OWNED
                 )
 
 

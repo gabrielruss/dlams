@@ -29,7 +29,7 @@ const consoleFormValues = (
 ): ConsoleFormValues => ({
   label: consoleRecord.label,
   edition: consoleRecord.edition ?? "",
-  condition: consoleRecord.condition,
+  condition: consoleRecord.condition ?? emptyConsoleFormValues.condition,
 })
 
 function useConsoleDrawerContent({
@@ -84,6 +84,7 @@ function useConsoleDrawerContent({
 
   const saveConsole = (values: ConsoleFormValues) => {
     const data: ConsoleCreate = {
+      status: shownConsole?.status ?? "owned",
       label: values.label,
       edition: values.edition || null,
       condition: values.condition,

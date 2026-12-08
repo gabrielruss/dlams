@@ -11,6 +11,7 @@ const api = "http://localhost/api"
 const dune = {
   id: 1,
   title: "Dune",
+  status: "owned",
   author_id: 1,
   author: "Frank Herbert",
   edition: "2017 cover",
@@ -21,6 +22,7 @@ const dune = {
 const emma = {
   id: 2,
   title: "Emma",
+  status: "owned",
   author_id: 2,
   author: "Jane Austen",
   edition: null,
@@ -47,7 +49,7 @@ function signIn(books: unknown[], access = "owner") {
         collections: [
           {
             collection_id: 1,
-            counts: [{ type: "book", count: books.length }],
+            counts: [{ type: "book", count: books.length, wanted_count: 0 }],
           },
         ],
       }),
@@ -186,6 +188,7 @@ describe("book collection", () => {
 
     await waitFor(() =>
       expect(savedBody).toEqual({
+        status: "owned",
         title: "The Dispossessed",
         author: "Ursula K. Le Guin",
         edition: null,

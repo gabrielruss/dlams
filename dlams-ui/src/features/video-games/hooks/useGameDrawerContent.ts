@@ -28,7 +28,7 @@ const emptyGameFormValues: GameFormValues = {
 
 const gameFormValues = (game: GameRecord): GameFormValues => ({
   name: game.name,
-  condition: game.condition,
+  condition: game.condition ?? emptyGameFormValues.condition,
   consoleLabel: game.console_label,
   lastPlayed: game.last_played ?? "",
   completed: game.completed,
@@ -84,6 +84,7 @@ function useGameDrawerContent({
 
   const saveGame = (values: GameFormValues) => {
     const data: GameCreate = {
+      status: shownGame?.status ?? "owned",
       name: values.name,
       condition: values.condition,
       console_label: values.consoleLabel,

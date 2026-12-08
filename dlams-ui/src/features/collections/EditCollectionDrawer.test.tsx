@@ -44,15 +44,15 @@ function signIn() {
           {
             collection_id: 1,
             counts: [
-              { type: "game", count: 2 },
-              { type: "console", count: 1 },
+              { type: "game", count: 2, wanted_count: 0 },
+              { type: "console", count: 1, wanted_count: 0 },
             ],
           },
           {
             collection_id: 2,
             counts: [
-              { type: "game", count: 1 },
-              { type: "console", count: 0 },
+              { type: "game", count: 1, wanted_count: 0 },
+              { type: "console", count: 0, wanted_count: 0 },
             ],
           },
         ],
@@ -222,8 +222,8 @@ describe("editing a collection", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 0 },
-                { type: "console", count: 2 },
+                { type: "game", count: 0, wanted_count: 0 },
+                { type: "console", count: 2, wanted_count: 0 },
               ],
             },
           ],
@@ -251,8 +251,8 @@ describe("editing a collection", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 0 },
-                { type: "console", count: 0 },
+                { type: "game", count: 0, wanted_count: 0 },
+                { type: "console", count: 0, wanted_count: 0 },
               ],
             },
           ],

@@ -16,6 +16,7 @@ function shareCollection() {
         consoles: [
           {
             id: 1,
+            status: "owned",
             console_label_id: 1,
             label: "Xbox 360",
             edition: "Original White",
@@ -27,6 +28,7 @@ function shareCollection() {
             id: 1,
             name: "Halo 3",
             condition: "CIB",
+            status: "owned",
             console_label_id: 1,
             console_label: "Xbox 360",
             last_played: null,
@@ -36,6 +38,7 @@ function shareCollection() {
             id: 2,
             name: "Pokémon Red",
             condition: "Loose",
+            status: "owned",
             console_label_id: 2,
             console_label: "Game Boy",
             last_played: null,
@@ -60,6 +63,7 @@ function shareBookCollection() {
           {
             id: 1,
             title: "Dune",
+            status: "owned",
             author_id: 1,
             author: "Frank Herbert",
             edition: null,
@@ -69,6 +73,7 @@ function shareBookCollection() {
           {
             id: 2,
             title: "Emma",
+            status: "owned",
             author_id: 2,
             author: "Jane Austen",
             edition: null,
@@ -207,6 +212,46 @@ describe("the shared collection page", () => {
       screen.queryByRole("button", { name: /^(Add|Edit|Delete|View)/ }),
     ).not.toBeInTheDocument()
     await expectNoViolations(container)
+  })
+
+  it("leaves wishlist items out of the counts", async () => {
+    server.use(
+      http.get(`${api}/shared/token-3`, () =>
+        HttpResponse.json({
+          name: "Library",
+          type: "book",
+          consoles: [],
+          games: [],
+          books: [
+            {
+              id: 1,
+              title: "Dune",
+              status: "owned",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: "Paperback",
+              finished_reading: null,
+            },
+            {
+              id: 2,
+              title: "Dune Messiah",
+              status: "wanted",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: null,
+              finished_reading: null,
+            },
+          ],
+        }),
+      ),
+    )
+
+    renderApp("/s/token-3")
+
+    expect((await screen.findAllByText("1 book")).length).toBeGreaterThan(0)
+    expect(screen.queryByText("2 books")).not.toBeInTheDocument()
   })
 
   it("narrows a book collection by author", async () => {

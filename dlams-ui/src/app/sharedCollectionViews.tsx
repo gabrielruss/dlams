@@ -4,7 +4,8 @@ import type { SharedCollection } from "@/features/collections/api/sharedCollecti
 import BookSharedItems from "@/features/books/BookSharedItems"
 import VideoGameSharedItems from "@/features/video-games/VideoGameSharedItems"
 import type { CollectionType } from "@/types/collections"
-import type { ItemCount } from "@/types/items"
+import { itemsWithStatus } from "@/lib/itemStatus"
+import type { ItemCount, ItemStatus } from "@/types/items"
 
 interface SharedItemsOptions {
   sharedCollection: SharedCollection
@@ -17,14 +18,25 @@ interface SharedCollectionView {
   renderItems: (options: SharedItemsOptions) => ReactNode
 }
 
+function itemCountByStatus(
+  type: ItemCount["type"],
+  items: { status: ItemStatus }[],
+): ItemCount {
+  return {
+    type,
+    count: itemsWithStatus(items, "owned").length,
+    wanted_count: itemsWithStatus(items, "wanted").length,
+  }
+}
+
 export const sharedCollectionViews: Record<
   CollectionType,
   SharedCollectionView
 > = {
   video_game: {
     itemCounts: (sharedCollection) => [
-      { type: "game", count: sharedCollection.games.length },
-      { type: "console", count: sharedCollection.consoles.length },
+      itemCountByStatus("game", sharedCollection.games),
+      itemCountByStatus("console", sharedCollection.consoles),
     ],
     renderItems: ({ sharedCollection, query, renderSearch }) => (
       <VideoGameSharedItems
@@ -37,7 +49,7 @@ export const sharedCollectionViews: Record<
   },
   book: {
     itemCounts: (sharedCollection) => [
-      { type: "book", count: sharedCollection.books.length },
+      itemCountByStatus("book", sharedCollection.books),
     ],
     renderItems: ({ sharedCollection, query, renderSearch }) => (
       <BookSharedItems

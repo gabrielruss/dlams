@@ -190,7 +190,8 @@ users ─┬─< collections ─┬─< collection_grants >── users
 - `status` is `owned` or `wanted` (a wishlist item; decision "Wishlist
   design"). Check constraints tie the owned-only fields to it, and request
   schemas check the same rules (`app/collections/item_status.py`) so a
-  bad request is a 422 under its field. "Got it" is an update that sets
+  bad request is a 422 under its field. A create without `status` is
+  owned; an update must send it. "Got it" is an update that sets
   `owned`; the item keeps its id.
 - Consoles and games reference a label with `RESTRICT`, which is why deleting
   a user with data is not yet supported (see decisions).

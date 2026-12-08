@@ -14,6 +14,7 @@ const game: GameRecord = {
   id: 1,
   name: "Halo 3",
   condition: "CIB",
+  status: "owned",
   console_label_id: 1,
   console_label: "Xbox 360",
   last_played: null,

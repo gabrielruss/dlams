@@ -34,8 +34,8 @@ function signInWithCollection(access: CollectionAccess) {
           {
             collection_id: 1,
             counts: [
-              { type: "game", count: 1 },
-              { type: "console", count: 1 },
+              { type: "game", count: 1, wanted_count: 0 },
+              { type: "console", count: 1, wanted_count: 0 },
             ],
           },
         ],
@@ -46,6 +46,7 @@ function signInWithCollection(access: CollectionAccess) {
         consoles: [
           {
             id: 1,
+            status: "owned",
             console_label_id: 1,
             label: "Xbox 360",
             edition: "Original White",
@@ -61,6 +62,7 @@ function signInWithCollection(access: CollectionAccess) {
             id: 1,
             name: "Halo 3",
             condition: "CIB",
+            status: "owned",
             console_label_id: 1,
             console_label: "Xbox 360",
             last_played: null,
@@ -155,6 +157,7 @@ describe("video game collection access", () => {
       id: 1,
       name: "Halo 3",
       condition: "CIB",
+      status: "owned",
       console_label_id: 1,
       console_label: "Xbox 360",
       last_played: null,
@@ -225,6 +228,7 @@ describe("video game collection access", () => {
 
     await waitFor(() =>
       expect(savedBody).toEqual({
+        status: "owned",
         name: "Halo 3",
         condition: "New",
         console_label: "Xbox 360",
@@ -401,6 +405,7 @@ describe("video game collection access", () => {
               id: 1,
               name: "Halo 3",
               condition: "CIB",
+              status: "owned",
               console_label_id: 1,
               console_label: "Xbox 360",
               last_played: "2026-11-05",
@@ -527,6 +532,7 @@ describe("video game collection access", () => {
     signInWithCollection("owner")
     const consoleRecord = {
       id: 1,
+      status: "owned",
       console_label_id: 1,
       label: "Xbox 360",
       edition: "Original White",

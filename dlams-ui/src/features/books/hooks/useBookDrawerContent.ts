@@ -27,7 +27,7 @@ const bookFormValues = (book: BookRecord): BookFormValues => ({
   title: book.title,
   author: book.author,
   edition: book.edition ?? "",
-  format: book.format,
+  format: book.format ?? emptyBookFormValues.format,
   finishedReading: book.finished_reading ?? "",
 })
 
@@ -81,6 +81,7 @@ function useBookDrawerContent({
 
   const saveBook = (values: BookFormValues) => {
     const data: BookCreate = {
+      status: shownBook?.status ?? "owned",
       title: values.title,
       author: values.author,
       edition: values.edition || null,

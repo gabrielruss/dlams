@@ -25,10 +25,14 @@ never appended to. History lives in git and `docs/decisions.md`.
   old ops history to `.private/ops-notes-history.md`.
 - **Next step: build the wishlist** (item 20) on the `wishlist` branch.
   Designed with the owner on 2026-12-05 (decision "Wishlist design").
-  Layer 1 (migration `d3a7f2c8e156` and API) built 2026-12-05, not
-  committed: 136 backend tests and Ruff pass; the migration has not been
-  run on Postgres yet. Next: the UI data layer (types, API modules, query
-  hooks), then the visible UI.
+  Not committed. Layer 1 (migration `d3a7f2c8e156` and API) built
+  2026-12-05; layer 2 (UI types, `status` sent on every save,
+  `itemsWithStatus` in `lib/itemStatus.ts`, share-page counts owned only)
+  2026-12-07. Updates must send `status`; creates default to owned
+  (owner, 2026-12-07). Checked 2026-12-07: 138 backend tests, Ruff, 110
+  UI tests, lint, format check, build. The migration has not been run on
+  Postgres yet. Next: layer 3, the visible UI (Wishlist section, wanted
+  Add drawers, "Got it", search badge, delete-confirm wishlist count).
 - **After the wishlist:** tags (item 18).
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`
