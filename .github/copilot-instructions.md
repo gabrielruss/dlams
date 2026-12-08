@@ -306,7 +306,7 @@ cached copy.
   `query` object when that improves readability. For repeated or reusable
   derived views, prefer a focused feature hook or TanStack Query's `select`.
 - A query hook returns a named object: its data under the name the hook
-  promises (`useOwnedItems` returns `ownedItems`, `useAdminUsers` returns
+  promises (`useUserItems` returns `userItems`, `useAdminUsers` returns
   `users`), with lists defaulting to `[]`, plus `isPending`, `isError`, and
   `error`. Not the raw query result, and not a bare value that drops the
   loading and error state. If the name is hard to match, the hook is

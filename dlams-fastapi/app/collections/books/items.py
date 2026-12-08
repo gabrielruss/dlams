@@ -19,7 +19,7 @@ def _book_details(book: Book) -> list[str]:
     return details
 
 
-def owned_book_items(db: Session, owner_id: int) -> list[ItemResponse]:
+def user_book_items(db: Session, owner_id: int) -> list[ItemResponse]:
     books = db.execute(
         select(Book, Author.name, Collection.name)
         .join(Author, Author.id == Book.author_id)

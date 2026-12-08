@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app.auth.utils import get_current_user
-from app.collections.item_routes import list_owned_items
+from app.collections.item_routes import list_user_items
 from app.collections.schemas import ItemResponse, ItemType
 from app.db import Base
 from app.main import app
@@ -27,7 +27,7 @@ from app.models import (
 )
 
 
-class OwnedItemsTests(unittest.TestCase):
+class UserItemsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.engine = create_engine("sqlite:///:memory:")
         Base.metadata.create_all(self.engine)
@@ -96,7 +96,7 @@ class OwnedItemsTests(unittest.TestCase):
         self.engine.dispose()
 
     def items(self) -> list[ItemResponse]:
-        return list_owned_items(self.db, self.user).items
+        return list_user_items(self.db, self.user).items
 
     def test_lists_items_from_every_owned_collection_only(self) -> None:
         listed = {(item.type, item.id) for item in self.items()}
@@ -239,7 +239,7 @@ class OwnedItemsTests(unittest.TestCase):
         self.db.add(newcomer)
         self.db.commit()
 
-        self.assertEqual(list_owned_items(self.db, newcomer).items, [])
+        self.assertEqual(list_user_items(self.db, newcomer).items, [])
 
     def test_the_query_count_does_not_grow_with_the_items(self) -> None:
         for number in range(20):

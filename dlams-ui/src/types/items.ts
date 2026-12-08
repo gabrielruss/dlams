@@ -6,7 +6,7 @@ export const itemTypes = ["console", "game", "book"] as const
 
 export type ItemType = (typeof itemTypes)[number]
 
-export interface OwnedItem {
+export interface UserItem {
   type: ItemType
   id: number
   collection_id: number

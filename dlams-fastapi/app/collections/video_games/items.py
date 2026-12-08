@@ -25,7 +25,7 @@ def _game_details(game: Game) -> list[str]:
     return details
 
 
-def owned_video_game_items(db: Session, owner_id: int) -> list[ItemResponse]:
+def user_video_game_items(db: Session, owner_id: int) -> list[ItemResponse]:
     consoles = db.execute(
         select(Console, ConsoleLabel.name, Collection.name)
         .join(ConsoleLabel, ConsoleLabel.id == Console.console_label_id)

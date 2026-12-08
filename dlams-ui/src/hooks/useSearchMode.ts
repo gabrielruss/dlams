@@ -6,7 +6,7 @@ import {
   SEARCH_PARAM,
   itemParamValue,
 } from "@/lib/urlParams"
-import type { OwnedItem } from "@/types/items"
+import type { UserItem } from "@/types/items"
 
 function useSearchMode() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -35,7 +35,7 @@ function useSearchMode() {
     )
   }
 
-  const openItem = (item: OwnedItem) => {
+  const openItem = (item: UserItem) => {
     setSearchParams({
       [COLLECTION_PARAM]: String(item.collection_id),
       [ITEM_PARAM]: itemParamValue(item.type, item.id),

@@ -4,9 +4,9 @@ import ListRow from "@/components/ListRow"
 import PageHeading from "@/components/PageHeading"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import type { OwnedItem } from "@/types/items"
+import type { UserItem } from "@/types/items"
 import { buildSearchEntries, searchEntries } from "@/lib/searchEntries"
-import useOwnedItems from "./hooks/useOwnedItems"
+import useUserItems from "./hooks/useUserItems"
 import useSearchMode from "@/hooks/useSearchMode"
 
 const MAX_RESULTS = 50
@@ -24,16 +24,16 @@ function resultSummary(total: number, query: string) {
   return total === 1 ? "1 result" : `${total} results`
 }
 
-function detailLine(item: OwnedItem) {
+function detailLine(item: UserItem) {
   return [...item.keywords, ...item.details, item.collection_name].join(" · ")
 }
 
 function SearchResults() {
   const { query, close, openItem } = useSearchMode()
-  const { ownedItems, isPending, isError, error } = useOwnedItems()
+  const { userItems, isPending, isError, error } = useUserItems()
   const entries = useMemo(
-    () => buildSearchEntries(ownedItems, (item) => item),
-    [ownedItems],
+    () => buildSearchEntries(userItems, (item) => item),
+    [userItems],
   )
   const results = useMemo(() => searchEntries(entries, query), [entries, query])
 

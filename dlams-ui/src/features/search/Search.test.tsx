@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest"
 import { expectNoViolations } from "@/test/axe"
 import { renderApp } from "@/test/renderApp"
 import { server } from "@/test/server"
-import type { OwnedItem } from "@/types/items"
+import type { UserItem } from "@/types/items"
 
 const api = "http://localhost/api"
 
-const items: OwnedItem[] = [
+const items: UserItem[] = [
   {
     type: "game",
     id: 1,
@@ -46,7 +46,7 @@ function collection(id: number, name: string) {
   return { id, owner_id: 1, name, type: "video_game", access: "owner" }
 }
 
-function signInWithItems(ownedItems: OwnedItem[] = items) {
+function signInWithItems(userItems: UserItem[] = items) {
   server.use(
     http.get(`${api}/verify`, () =>
       HttpResponse.json({
@@ -74,7 +74,7 @@ function signInWithItems(ownedItems: OwnedItem[] = items) {
       HttpResponse.json({ links: [] }),
     ),
     http.get(`${api}/console-labels`, () => HttpResponse.json({ labels: [] })),
-    http.get(`${api}/items`, () => HttpResponse.json({ items: ownedItems })),
+    http.get(`${api}/items`, () => HttpResponse.json({ items: userItems })),
   )
 }
 
