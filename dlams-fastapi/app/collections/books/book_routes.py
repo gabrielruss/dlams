@@ -16,7 +16,14 @@ from app.collections.books.schemas import (
 )
 from app.collections.collection_types import require_collection_type
 from app.collections.permissions import ReadableCollectionDep, WritableCollectionDep
-from app.models import Author, Book, BookFormat, Collection, CollectionType
+from app.models import (
+    Author,
+    Book,
+    BookFormat,
+    Collection,
+    CollectionType,
+    ItemStatus,
+)
 from app.utils import DbSessionDep
 
 books_router = APIRouter(prefix="/collections/{collection_id}", tags=["books"])
@@ -25,11 +32,12 @@ books_router = APIRouter(prefix="/collections/{collection_id}", tags=["books"])
 def _book_response(book: Book, author: Author) -> BookResponse:
     return BookResponse(
         id=book.id,
+        status=ItemStatus(book.status),
         title=book.title,
         author_id=author.id,
         author=author.name,
         edition=book.edition,
-        format=BookFormat(book.format),
+        format=BookFormat(book.format) if book.format else None,
         finished_reading=book.finished_reading,
     )
 
@@ -68,9 +76,10 @@ def create_book(
     book = Book(
         collection_id=collection.id,
         author_id=author.id,
+        status=request.status.value,
         title=request.title,
         edition=request.edition,
-        format=request.format.value,
+        format=request.format.value if request.format else None,
         finished_reading=request.finished_reading,
     )
     db.add(book)
@@ -97,9 +106,10 @@ def update_book(
     book = _get_collection_book(db, collection, book_id)
     old_author = get_author(db, book.author_id)
     author = get_or_create_author(db, collection.owner_id, request.author)
+    book.status = request.status.value
     book.title = request.title
     book.edition = request.edition
-    book.format = request.format.value
+    book.format = request.format.value if request.format else None
     book.finished_reading = request.finished_reading
     if author.id == old_author.id:
         author.name = request.author

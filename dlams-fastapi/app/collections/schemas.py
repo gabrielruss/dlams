@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.collections.books.schemas import BookResponse
 from app.collections.video_games.schemas import ConsoleResponse, GameResponse
-from app.models.collection import CollectionAccess, CollectionType
+from app.models.collection import CollectionAccess, CollectionType, ItemStatus
 from app.schemas import BlankToNone, RequestSchema, RequiredText
 
 
@@ -74,6 +74,7 @@ class ItemResponse(BaseModel):
     id: int
     collection_id: int
     collection_name: str
+    status: ItemStatus
     title: str
     keywords: list[str]
     details: list[str]
@@ -86,6 +87,7 @@ class ItemListResponse(BaseModel):
 class ItemCount(BaseModel):
     type: ItemType
     count: int
+    wanted_count: int
 
 
 class CollectionItemCounts(BaseModel):

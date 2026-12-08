@@ -17,7 +17,7 @@ from app.collections.video_games.console_routes import create_console
 from app.collections.video_games.game_routes import create_game
 from app.collections.video_games.schemas import ConsoleCreate, GameCreate
 from app.db import Base
-from app.models import Collection, User
+from app.models import Collection, ItemStatus, User
 from app.models.video_games import VideoGameCondition
 
 
@@ -68,6 +68,23 @@ class SharedCollectionTests(unittest.TestCase):
         self.assertEqual(shared.type.value, "video_game")
         self.assertEqual([game.name for game in shared.games], ["Halo 3"])
         self.assertEqual([console.label for console in shared.consoles], ["Xbox 360"])
+
+    def test_a_link_shows_wanted_items_with_their_status(self) -> None:
+        create_game(
+            GameCreate(
+                status=ItemStatus.WANTED, name="Halo 4", console_label="Xbox 360"
+            ),
+            self.shelf,
+            self.db,
+        )
+        link = self.share(self.shelf)
+
+        shared = read_shared_collection(link.token, self.db)
+
+        self.assertEqual(
+            [(game.name, game.status) for game in shared.games],
+            [("Halo 3", ItemStatus.OWNED), ("Halo 4", ItemStatus.WANTED)],
+        )
 
     def test_a_link_shows_the_books_in_its_collection_only(self) -> None:
         library, private_library = (

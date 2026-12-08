@@ -27,8 +27,14 @@ from app.collections.video_games.schemas import (
 )
 from app.schemas import RequestSchema
 
-console_body = {"label": "SNES", "edition": None, "condition": "Loose"}
+console_body = {
+    "status": "owned",
+    "label": "SNES",
+    "edition": None,
+    "condition": "Loose",
+}
 game_body = {
+    "status": "owned",
     "name": "Chrono Trigger",
     "condition": "CIB",
     "console_label": "SNES",
@@ -37,11 +43,26 @@ game_body = {
 }
 
 book_body = {
+    "status": "owned",
     "title": "Dune",
     "author": "Frank Herbert",
     "edition": None,
     "format": "Paperback",
     "finished_reading": None,
+}
+
+wanted_console_body = {"status": "wanted", "label": "SNES", "edition": None}
+wanted_game_body = {
+    "status": "wanted",
+    "name": "Chrono Trigger",
+    "console_label": "SNES",
+}
+wanted_book_body = {
+    "status": "wanted",
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "edition": None,
+    "format": None,
 }
 
 valid_request_bodies: list[tuple[type[BaseModel], dict]] = [
@@ -62,6 +83,12 @@ valid_request_bodies: list[tuple[type[BaseModel], dict]] = [
     (GameUpdate, game_body),
     (BookCreate, book_body),
     (BookUpdate, book_body),
+    (ConsoleCreate, wanted_console_body),
+    (ConsoleUpdate, wanted_console_body),
+    (GameCreate, wanted_game_body),
+    (GameUpdate, wanted_game_body),
+    (BookCreate, wanted_book_body),
+    (BookUpdate, wanted_book_body),
 ]
 
 

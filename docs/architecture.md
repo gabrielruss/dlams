@@ -136,7 +136,7 @@ Two independent layers:
    write route does not depend on `get_current_user` (only `/register`,
    `/login`, `/logout`, and `/demo-sessions` are exempt). `sandbox` accounts
    write normally to what they
-   own, within 3 collections and 30 consoles and games, and are refused on
+   own, within 3 collections and 30 items (wanted items included), and are refused on
    every sharing route.
 2. **Per-collection access**, resolved in `app/collections/permissions.py`:
 
@@ -181,12 +181,17 @@ users ─┬─< collections ─┬─< collection_grants >── users
 | `collection_grants` | One row per (collection, user), unique: that user can read the collection. Cascades from both collection and user. |
 | `collection_links` | Read-only share links: `collection_id` (cascades), optional `name` (50), unique random `token` (128 bits), `created_at`. At most 5 per collection, enforced by the API. |
 | `console_labels` | Platform names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. Created from the console or game form; deleted when no console and no game uses them. |
-| `consoles` | One physical console: `collection_id` (CASCADE), required `console_label_id`, `edition`, `condition`. |
-| `games` | One owned game: `collection_id` (CASCADE), required `console_label_id`, `name`, `condition`, `last_played`, `completed`. |
+| `consoles` | One physical console: `collection_id` (CASCADE), `status`, required `console_label_id`, `edition`, `condition` (required when owned, empty when wanted). |
+| `games` | One game: `collection_id` (CASCADE), `status`, required `console_label_id`, `name`, `condition` (required when owned), `last_played`, `completed` (the last three empty or false when wanted). |
 | `authors` | Author names owned by a user (`user_id`, CASCADE), reused across that user's collections; unique per user ignoring case. |
-| `books` | One owned book: `collection_id` (CASCADE), required `author_id` (RESTRICT), `title`, `edition`, `format` (`Hardcover` or `Paperback`), `finished_reading`. |
+| `books` | One book: `collection_id` (CASCADE), `status`, required `author_id` (RESTRICT), `title`, `edition`, `format` (`Hardcover` or `Paperback`; required when owned, optional when wanted), `finished_reading` (empty when wanted). |
 
 - `condition` is one of `Loose`, `CIB`, `New`, `Item & Box`.
+- `status` is `owned` or `wanted` (a wishlist item; decision "Wishlist
+  design"). Check constraints tie the owned-only fields to it, and request
+  schemas check the same rules (`app/collections/item_status.py`) so a
+  bad request is a 422 under its field. "Got it" is an update that sets
+  `owned`; the item keeps its id.
 - Consoles and games reference a label with `RESTRICT`, which is why deleting
   a user with data is not yet supported (see decisions).
 - Models are in `dlams-fastapi/app/models/`, one module per domain
@@ -208,12 +213,12 @@ the edge).
 | Sharing | `GET`, `POST` (by username), `DELETE` under `/collections/{id}/grants` | collection owner; never a sandbox (no UI yet) |
 | Share links | `GET`, `POST` (optional `name`), `DELETE /{link_id}` under `/collections/{id}/links` | collection owner, sandboxes included |
 | Shared collection | `GET /shared/{token}`: the collection's name, type, consoles, games, and books; nothing about the owner. 404 "This link is no longer active." | public (no sign-in) |
-| Video games | `/collections/{id}/consoles` and `/games` (list, create, update, delete) | read: owner or shared; write: owner |
+| Video games | `/collections/{id}/consoles` and `/games` (list, create, update, delete; bodies and responses carry `status`) | read: owner or shared; write: owner |
 | Console labels | `GET /console-labels` (the signed-in user's labels) | signed-in |
-| Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` | read: collection access; write: owner |
+| Books | `GET`, `POST /collections/{id}/books`; `PUT`, `DELETE /collections/{id}/books/{book_id}` (bodies and responses carry `status`) | read: collection access; write: owner |
 | Authors | `GET /authors` (the signed-in user's authors) | signed-in |
-| Item counts | `GET /collections/item-counts`: each collection's count per item type, zeros included; one query per item type | signed-in; owned and granted collections |
-| Items | `GET /items`: every console, game, and book in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
+| Item counts | `GET /collections/item-counts`: each collection's owned `count` and `wanted_count` per item type, zeros included; one query per item type | signed-in; owned and granted collections |
+| Items | `GET /items`: every console, game, and book in the user's own collections, one type-neutral shape (`type`, `id`, `collection_id`, `collection_name`, `status`, `title`, searched `keywords`, shown-only `details`), sorted by title; one query per item type | signed-in; owned collections only |
 
 Handlers are grouped by module: `app/auth/` (`routes.py`, `admin_routes.py`,
 `utils.py`, `bootstrap_admin.py`) and `app/collections/` (`routes.py`,

@@ -3,7 +3,10 @@ from collections.abc import Sequence
 from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
-from app.collections.item_counts import count_by_collection
+from app.collections.item_counts import (
+    CountsByCollectionAndStatus,
+    count_by_collection_and_status,
+)
 from app.collections.schemas import ItemType
 from app.collections.video_games.label_routes import get_or_create_label
 from app.models import Console, ConsoleLabel, Game
@@ -27,6 +30,7 @@ def copy_video_game_collection(
             Console(
                 collection_id=copy_id,
                 console_label_id=label.id,
+                status=console.status,
                 edition=console.edition,
                 condition=console.condition,
             )
@@ -44,6 +48,7 @@ def copy_video_game_collection(
             Game(
                 collection_id=copy_id,
                 console_label_id=label.id,
+                status=game.status,
                 name=game.name,
                 condition=game.condition,
                 last_played=game.last_played,
@@ -78,10 +83,8 @@ def delete_video_game_items(db: Session, collection_ids: Sequence[int]) -> None:
 
 def count_video_game_items(
     db: Session, collection_ids: Sequence[int]
-) -> dict[ItemType, dict[int, int]]:
+) -> dict[ItemType, CountsByCollectionAndStatus]:
     return {
-        ItemType.GAME: count_by_collection(db, Game.collection_id, collection_ids),
-        ItemType.CONSOLE: count_by_collection(
-            db, Console.collection_id, collection_ids
-        ),
+        ItemType.GAME: count_by_collection_and_status(db, Game, collection_ids),
+        ItemType.CONSOLE: count_by_collection_and_status(db, Console, collection_ids),
     }

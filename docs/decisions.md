@@ -320,6 +320,33 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
 
 ## Domain model
 
+### Wishlist design — 2026-12-05
+- Each item table gets a `status` column, `'owned'` or `'wanted'`. Check
+  constraints require the fields that apply only to owned items (a
+  console's or game's condition, a book's format) when the status is
+  `'owned'`.
+- A wanted item has only the fields the owner knows before buying it:
+  console label and optional edition (console); name and console label
+  (game); title, author, and optional edition and format (book).
+  Condition, last played, completed, and finished reading are left out.
+- "Got it" changes the status to `'owned'` in the same collection and
+  asks for the missing fields. The item keeps its id, so its `?item=`
+  link still works. It never moves the item to another collection
+  (moving stays plan item 13).
+- Wanted items are left out of collection counts but shown on share
+  pages, in their own Wishlist section: sharing a wishlist is a main use.
+  They appear in search with a Wishlist badge. The Wishlist section
+  comes first on phones and above the other sections on wider screens.
+  Its Add button opens the type's existing Add drawer showing only the
+  wanted fields, rather than a Wanted / Owned choice in every Add drawer.
+- Reason: a status column keeps one row per item, so "Got it" is an
+  update, not a copy and delete, and a later status is one more value.
+  Chosen over a true/false `wanted` column (no room for a third state) and
+  over separate wishlist tables (duplicated fields, and the id changes
+  when the item is bought).
+- Supersedes the 2026-12-04 plan note that part of item 13 would be built
+  with the wishlist.
+
 ### Wishlist is a status, not a tag — 2026-12-04
 - An item the owner wants but does not own is marked by a status on the
   item, in the collection it would join; each collection has its own

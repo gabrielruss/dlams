@@ -21,6 +21,7 @@ from app.models import (
     CollectionType,
     ConsoleLabel,
     Game,
+    ItemStatus,
     VideoGameCondition,
 )
 from app.utils import DbSessionDep
@@ -31,8 +32,9 @@ games_router = APIRouter(prefix="/collections/{collection_id}", tags=["video gam
 def _game_response(game: Game, label: ConsoleLabel) -> GameResponse:
     return GameResponse(
         id=game.id,
+        status=ItemStatus(game.status),
         name=game.name,
-        condition=VideoGameCondition(game.condition),
+        condition=VideoGameCondition(game.condition) if game.condition else None,
         console_label_id=label.id,
         console_label=label.name,
         last_played=game.last_played,
@@ -78,8 +80,9 @@ def create_game(
     game = Game(
         collection_id=collection.id,
         console_label_id=label.id,
+        status=request.status.value,
         name=request.name,
-        condition=request.condition.value,
+        condition=request.condition.value if request.condition else None,
         last_played=request.last_played,
         completed=request.completed,
     )
@@ -107,8 +110,9 @@ def update_game(
     game = _get_collection_game(db, collection, game_id)
     old_label_id = game.console_label_id
     label = get_or_create_label(db, collection.owner_id, request.console_label)
+    game.status = request.status.value
     game.name = request.name
-    game.condition = request.condition.value
+    game.condition = request.condition.value if request.condition else None
     game.console_label_id = label.id
     game.last_played = request.last_played
     game.completed = request.completed

@@ -1,45 +1,45 @@
 # DLAMS plan
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). Finished work is in
 [`docs/archive/plan-history.md`](./docs/archive/plan-history.md); history
 to 2026-10-09 is in [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-12-04)
+## Where we left off (2026-12-05)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-12-04).** Books (item 11) are complete and merged (PR
-  #30). Run `git status` and
-  `git log` first: the owner commits, pushes, and merges, and a push to
-  `main` deploys (docs included). `gh` is installed and logged in; do not
-  watch CI unless asked. Merged before this: #28 (6c), #29 (6f; 6d was
-  checked and marked done).
-- **Next steps, in order:**
-  1. Wishlist (item 20), with part of moving items between collections
-     (item 13). Design it with the owner first.
-  2. Then tags (item 18).
-- **Done on `stats-cleanup-and-docs`** (2026-12-04 and 2026-12-05, not
-  merged yet): the old `/collections/video-game-stats` route and its
-  unused UI files are deleted (126 backend tests, Ruff, lint, format
-  check, build, and 109 UI tests pass), and the docs are restructured
-  (item 19, now in the archive): finished work lives in `docs/archive/`
-  and `.private/ops-notes-history.md`, and `CLAUDE.md` says which docs
-  to read when.
-- **Books: done** (merged in #30); what was built is in the archive
-  ("Books").
-- **What is verified.** Run by Claude on 2026-12-04: 109 UI tests, lint,
-  format check, type check and build, the 6a raw-element check, 127
-  backend tests, and Ruff. The migration ran up, down, and up on a
-  throwaway local Postgres (2026-12-02). The owner checked the book
-  collection screens, the book drawer, and the share page in a browser
-  (2026-12-04): good.
-- **Merging #30:** the API container runs the book migration on startup;
-  downgrading it deletes book collections. No manual backup beforehand
-  (owner, 2026-12-04): the nightly backup covers it.
+- **Status (2026-12-05).** `main` has everything; nothing is in progress.
+  Last merges: #30 (books, item 11), #32 (the old video-game stats code
+  removed, and the docs restructured, item 19). Run `git status` and `git
+  log` first: the owner commits, pushes, and merges, and a push to `main`
+  deploys (docs included). Create a branch from `main` before any change.
+  `gh` is installed and logged in; do not watch CI unless asked.
+- **Docs layout (new 2026-12-05):** `CLAUDE.md` says which docs to read
+  always (this file, the conventions file) and which only when the work
+  needs them. Finished work goes to `docs/archive/plan-history.md`, not
+  this file; superseded decisions to `docs/archive/decisions-history.md`;
+  old ops history to `.private/ops-notes-history.md`.
+- **Next step: build the wishlist** (item 20) on the `wishlist` branch.
+  Designed with the owner on 2026-12-05 (decision "Wishlist design").
+  Layer 1 (migration `d3a7f2c8e156` and API) built 2026-12-05, not
+  committed: 136 backend tests and Ruff pass; the migration has not been
+  run on Postgres yet. Next: the UI data layer (types, API modules, query
+  hooks), then the visible UI.
+- **After the wishlist:** tags (item 18).
+- **New convention (2026-12-04):** a control whose behavior is not tied to
+  one collection type is built generic from the start in `components/`
+  (`PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`); see the
+  conventions file, Frontend.
+- **What is verified.** Run by Claude on 2026-12-04 (the stats removal):
+  126 backend tests, Ruff, 109 UI tests, lint, format check, type check
+  and build. The owner checked books in a browser on 2026-12-04.
+- **Migrations:** the API runs them on start. The owner relies on the
+  nightly backup and does not take a manual one before a migration
+  (2026-12-04).
 - **Later items:** item 15 (phone drawers), item 17 (shadcn `Sidebar`,
   after item 15's iPhone checks), item 12 (images), and the rest of "Next
   up". The lint exception (`collectionTypeDispatchFiles`, now 3 files)
@@ -301,8 +301,8 @@ The working order is in "Where we left off".
     Console labels belong to the owner, so they move with no change. An
     item moved out of a shared collection leaves its share links. Open:
     one item at a time from its edit drawer (a collection picker; needs the
-    shadcn `select`) or several at once. Part of it is built with the
-    wishlist (item 20, owner, 2026-12-04); which part is settled there.
+    shadcn `select`) or several at once. Not part of the wishlist (owner,
+    2026-12-05): "Got it" keeps an item in its collection.
 14. **Duplicate item finder** (owner, 2026-10-31; later). Lists items that
     look like duplicates across the owner's collections, for example the
     same game name and console label. Not designed. Notes: reuse search's
@@ -368,18 +368,24 @@ The working order is in "Where we left off".
 
 20. **Wishlist** (owner, 2026-12-04; the next feature, before tags).
     Items the owner wants but does not own yet, kept in the collection
-    they would join. Decided (owner, 2026-12-04; `docs/decisions.md`,
-    "Wishlist is a status, not a tag"): a wishlist per collection, not one
-    global list; a wanted item is a status on the item, not a tag; built
-    together with part of item 13 (moving items between collections).
-    Proposed, not yet confirmed: a Wishlist section beside each
-    collection's list; wanted items left out of counts and share pages;
-    fields that only make sense once owned (a game's condition) optional
-    while wanted; a "Got it" action that makes the item owned and asks for
-    anything missing. Open: which part of item 13 comes with it (for
-    example, choosing a different collection when marking an item owned),
-    whether wanted items appear in search, and how the status is stored
-    (a column on each item table).
+    they would join. Designed (owner, 2026-12-04 and 2026-12-05;
+    `docs/decisions.md`, "Wishlist is a status, not a tag" and "Wishlist
+    design"):
+    - A `status` column (`'owned'` or `'wanted'`) on `consoles`, `games`,
+      and `books`; check constraints require condition (consoles, games)
+      and format (books) when owned.
+    - Wanted fields: console: console label, edition (optional). Game:
+      name, console label. Book: title, author, edition and format
+      (optional).
+    - "Got it" makes the item owned in the same collection and asks for
+      the missing fields; the item keeps its id.
+    - Left out of collection counts; shown on share pages in a Wishlist
+      section; in search with a Wishlist badge.
+    - The Wishlist section comes first on phones and above the other
+      sections on wider screens.
+    - Adding a wanted item starts from an Add button in the Wishlist
+      section, which opens the type's existing Add drawer showing only
+      the wanted fields.
 
 ## Known issues
 

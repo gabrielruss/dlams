@@ -15,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+from app.models.collection import ItemStatus
 
 
 class VideoGameCondition(str, Enum):
@@ -53,7 +54,7 @@ class ConsoleLabel(Base):
 
 
 class Console(Base):
-    """One physical console owned in a collection."""
+    """One physical console in a collection, owned or wanted."""
 
     __tablename__ = "consoles"
     __table_args__ = (
@@ -61,31 +62,17 @@ class Console(Base):
             "condition IN ('Loose', 'CIB', 'New', 'Item & Box')",
             name="ck_consoles_condition",
         ),
-    )
-
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    collection_id: Mapped[int] = mapped_column(
-        ForeignKey("collections.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    console_label_id: Mapped[int] = mapped_column(
-        ForeignKey("console_labels.id", ondelete="RESTRICT"),
-        nullable=False,
-        index=True,
-    )
-    edition: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    condition: Mapped[str] = mapped_column(String(20), nullable=False)
-
-
-class Game(Base):
-    """One owned game in a collection, with the console label it is for."""
-
-    __tablename__ = "games"
-    __table_args__ = (
         CheckConstraint(
-            "condition IN ('Loose', 'CIB', 'New', 'Item & Box')",
-            name="ck_games_condition",
+            "status IN ('owned', 'wanted')",
+            name="ck_consoles_status",
+        ),
+        CheckConstraint(
+            "status = 'wanted' OR condition IS NOT NULL",
+            name="ck_consoles_owned_fields",
+        ),
+        CheckConstraint(
+            "status = 'owned' OR condition IS NULL",
+            name="ck_consoles_wanted_fields",
         ),
     )
 
@@ -100,8 +87,59 @@ class Game(Base):
         nullable=False,
         index=True,
     )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=ItemStatus.OWNED.value,
+        server_default=ItemStatus.OWNED.value,
+    )
+    edition: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    condition: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+
+class Game(Base):
+    """One game in a collection, owned or wanted, with its console label."""
+
+    __tablename__ = "games"
+    __table_args__ = (
+        CheckConstraint(
+            "condition IN ('Loose', 'CIB', 'New', 'Item & Box')",
+            name="ck_games_condition",
+        ),
+        CheckConstraint(
+            "status IN ('owned', 'wanted')",
+            name="ck_games_status",
+        ),
+        CheckConstraint(
+            "status = 'wanted' OR condition IS NOT NULL",
+            name="ck_games_owned_fields",
+        ),
+        CheckConstraint(
+            "status = 'owned' OR "
+            "(condition IS NULL AND last_played IS NULL AND NOT completed)",
+            name="ck_games_wanted_fields",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    collection_id: Mapped[int] = mapped_column(
+        ForeignKey("collections.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    console_label_id: Mapped[int] = mapped_column(
+        ForeignKey("console_labels.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=ItemStatus.OWNED.value,
+        server_default=ItemStatus.OWNED.value,
+    )
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    condition: Mapped[str] = mapped_column(String(20), nullable=False)
+    condition: Mapped[str | None] = mapped_column(String(20), nullable=True)
     last_played: Mapped[date | None] = mapped_column(Date, nullable=True)
     completed: Mapped[bool] = mapped_column(
         nullable=False,

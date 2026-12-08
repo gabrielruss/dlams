@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.collections.schemas import ItemResponse, ItemType
 from app.dates import date_to_month_day_year
-from app.models import Author, Book, Collection
+from app.models import Author, Book, Collection, ItemStatus
 
 
 def _book_keywords(book: Book, author: str) -> list[str]:
@@ -13,7 +13,7 @@ def _book_keywords(book: Book, author: str) -> list[str]:
 
 
 def _book_details(book: Book) -> list[str]:
-    details = [book.format]
+    details = [book.format] if book.format else []
     if book.finished_reading:
         details.append(f"Finished {date_to_month_day_year(book.finished_reading)}")
     return details
@@ -32,6 +32,7 @@ def owned_book_items(db: Session, owner_id: int) -> list[ItemResponse]:
             id=book.id,
             collection_id=book.collection_id,
             collection_name=collection_name,
+            status=ItemStatus(book.status),
             title=book.title,
             keywords=_book_keywords(book, author),
             details=_book_details(book),

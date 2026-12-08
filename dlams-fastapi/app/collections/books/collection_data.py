@@ -4,7 +4,10 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.collections.books.author_routes import get_or_create_author
-from app.collections.item_counts import count_by_collection
+from app.collections.item_counts import (
+    CountsByCollectionAndStatus,
+    count_by_collection_and_status,
+)
 from app.collections.schemas import ItemType
 from app.models import Author, Book
 
@@ -27,6 +30,7 @@ def copy_book_collection(
             Book(
                 collection_id=copy_id,
                 author_id=author.id,
+                status=book.status,
                 title=book.title,
                 edition=book.edition,
                 format=book.format,
@@ -51,7 +55,7 @@ def delete_books(db: Session, collection_ids: Sequence[int]) -> None:
 
 def count_books(
     db: Session, collection_ids: Sequence[int]
-) -> dict[ItemType, dict[int, int]]:
+) -> dict[ItemType, CountsByCollectionAndStatus]:
     return {
-        ItemType.BOOK: count_by_collection(db, Book.collection_id, collection_ids),
+        ItemType.BOOK: count_by_collection_and_status(db, Book, collection_ids),
     }
