@@ -5,7 +5,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.models import BookFormat
+from app.collections.item_status import RefusedWhenWanted, RequiredWhenOwned
+from app.models import BookFormat, ItemStatus
 from app.schemas import BlankToNone, RequestSchema, RequiredText
 
 
@@ -19,28 +20,35 @@ FinishedReadingDate = Annotated[date, AfterValidator(_not_in_the_future)]
 
 
 class BookCreate(RequestSchema):
+    status: ItemStatus = ItemStatus.OWNED
     title: RequiredText = Field(max_length=200)
     author: RequiredText = Field(max_length=200)
     edition: Annotated[str | None, Field(max_length=100), BlankToNone] = None
-    format: BookFormat
-    finished_reading: FinishedReadingDate | None = None
+    format: Annotated[
+        BookFormat | None, RequiredWhenOwned, Field(validate_default=True)
+    ] = None
+    finished_reading: Annotated[FinishedReadingDate | None, RefusedWhenWanted] = None
 
 
 class BookUpdate(RequestSchema):
+    status: ItemStatus
     title: RequiredText = Field(max_length=200)
     author: RequiredText = Field(max_length=200)
     edition: Annotated[str | None, Field(max_length=100), BlankToNone] = None
-    format: BookFormat
-    finished_reading: FinishedReadingDate | None = None
+    format: Annotated[
+        BookFormat | None, RequiredWhenOwned, Field(validate_default=True)
+    ] = None
+    finished_reading: Annotated[FinishedReadingDate | None, RefusedWhenWanted] = None
 
 
 class BookResponse(BaseModel):
     id: int
+    status: ItemStatus
     title: str
     author_id: int
     author: str
     edition: str | None
-    format: BookFormat
+    format: BookFormat | None
     finished_reading: date | None
 
 

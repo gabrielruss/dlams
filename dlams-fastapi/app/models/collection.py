@@ -29,6 +29,13 @@ class CollectionType(str, Enum):
     BOOK = "book"
 
 
+class ItemStatus(str, Enum):
+    """Whether the owner has an item or only wants it (its wishlist)."""
+
+    OWNED = "owned"
+    WANTED = "wanted"
+
+
 class Collection(Base):
     """A named collection owned by one user."""
 

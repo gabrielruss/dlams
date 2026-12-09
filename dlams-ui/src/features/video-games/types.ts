@@ -1,3 +1,5 @@
+import type { ItemStatus } from "@/types/items"
+
 export const videoGameConditions = [
   "Loose",
   "CIB",
@@ -9,10 +11,11 @@ export type VideoGameCondition = (typeof videoGameConditions)[number]
 
 export interface ConsoleRecord {
   id: number
+  status: ItemStatus
   console_label_id: number
   label: string
   edition: string | null
-  condition: VideoGameCondition
+  condition: VideoGameCondition | null
 }
 
 export interface ConsoleLabel {
@@ -21,15 +24,17 @@ export interface ConsoleLabel {
 }
 
 export interface ConsoleCreate {
+  status: ItemStatus
   label: string
   edition: string | null
-  condition: VideoGameCondition
+  condition: VideoGameCondition | null
 }
 
 export interface GameRecord {
   id: number
+  status: ItemStatus
   name: string
-  condition: VideoGameCondition
+  condition: VideoGameCondition | null
   console_label_id: number
   console_label: string
   last_played: string | null
@@ -37,8 +42,9 @@ export interface GameRecord {
 }
 
 export interface GameCreate {
+  status: ItemStatus
   name: string
-  condition: VideoGameCondition
+  condition: VideoGameCondition | null
   console_label: string
   last_played: string | null
   completed: boolean

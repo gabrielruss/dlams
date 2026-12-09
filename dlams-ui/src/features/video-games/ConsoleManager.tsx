@@ -7,21 +7,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Drawer, DrawerContent } from "@/components/ui/drawer"
 import type { ConsoleRecord } from "@/features/video-games/types"
-import ConsoleDrawerContent from "./ConsoleDrawerContent"
+import type { ItemStatus } from "@/types/items"
+import ConsoleDrawer from "./ConsoleDrawer"
 import ConsoleList from "./ConsoleList"
 import useConsoleLabels from "./hooks/useConsoleLabels"
 
 interface ConsoleManagerProps {
   collectionId: number
   consoles: ConsoleRecord[]
+  status: ItemStatus
   canWrite: boolean
+}
+
+const consoleCardText = {
+  owned: {
+    title: "Consoles",
+    addButton: "Add console",
+    emptyMessage: undefined,
+  },
+  wanted: {
+    title: "Wanted consoles",
+    addButton: "Add wanted console",
+    emptyMessage: "No wanted consoles yet.",
+  },
 }
 
 function ConsoleManager({
   collectionId,
   consoles,
+  status,
   canWrite,
 }: ConsoleManagerProps) {
   const {
@@ -32,43 +47,37 @@ function ConsoleManager({
     close,
   } = useItemDrawer({ type: "console", items: consoles })
   const { consoleLabels } = useConsoleLabels(canWrite)
+  const { title, addButton, emptyMessage } = consoleCardText[status]
 
   return (
     <Card>
       <CardHeader>
         <CardTitle role="heading" aria-level={2} className="text-xl">
-          Consoles
+          {title}
         </CardTitle>
         {canWrite && (
           <CardAction>
             <Button type="button" onClick={startAdding}>
-              Add console
+              {addButton}
             </Button>
           </CardAction>
         )}
       </CardHeader>
       {canWrite && (
-        <Drawer
-          open={isDrawerOpen}
-          swipeDirection="right"
-          onOpenChange={(open: boolean) => {
-            if (!open) close()
-          }}
-        >
-          <DrawerContent>
-            <ConsoleDrawerContent
-              collectionId={collectionId}
-              openedConsole={openedConsole}
-              consoleLabelOptions={consoleLabels}
-              onClose={close}
-            />
-          </DrawerContent>
-        </Drawer>
+        <ConsoleDrawer
+          collectionId={collectionId}
+          isOpen={isDrawerOpen}
+          openedConsole={openedConsole}
+          addedConsoleStatus={status}
+          consoleLabelOptions={consoleLabels}
+          onClose={close}
+        />
       )}
 
       <CardContent>
         <ConsoleList
           consoles={consoles}
+          emptyMessage={emptyMessage}
           onSelect={canWrite ? openConsole : undefined}
         />
       </CardContent>

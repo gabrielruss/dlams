@@ -59,8 +59,8 @@ describe("signing in", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 0 },
-                { type: "console", count: 0 },
+                { type: "game", count: 0, wanted_count: 0 },
+                { type: "console", count: 0, wanted_count: 0 },
               ],
             },
           ],

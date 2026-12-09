@@ -50,9 +50,9 @@ describe("collection counts in the sidebar", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 2 },
-                { type: "console", count: 1 },
-                { type: "book", count: 0 },
+                { type: "game", count: 2, wanted_count: 0 },
+                { type: "console", count: 1, wanted_count: 0 },
+                { type: "book", count: 0, wanted_count: 0 },
               ],
             },
           ],

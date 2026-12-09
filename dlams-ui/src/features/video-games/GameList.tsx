@@ -8,6 +8,16 @@ interface GameListProps {
   onSelect?: (game: GameRecord) => void
 }
 
+function gameRowDetails(game: GameRecord) {
+  const details = [game.console_label]
+  if (game.condition) details.push(game.condition)
+  if (game.completed) details.push("Completed")
+  if (game.last_played) {
+    details.push(`Last played ${isoDateToMonthDayYear(game.last_played)}`)
+  }
+  return details.join(" · ")
+}
+
 function GameList({ games, emptyMessage, onSelect }: GameListProps) {
   if (games.length === 0) {
     return (
@@ -25,11 +35,7 @@ function GameList({ games, emptyMessage, onSelect }: GameListProps) {
             title={game.name}
             onSelect={onSelect ? () => onSelect(game) : undefined}
           >
-            {game.console_label} · {game.condition}
-            {game.completed ? " · Completed" : ""}
-            {game.last_played
-              ? ` · Last played ${isoDateToMonthDayYear(game.last_played)}`
-              : ""}
+            {gameRowDetails(game)}
           </ListRow>
         </li>
       ))}

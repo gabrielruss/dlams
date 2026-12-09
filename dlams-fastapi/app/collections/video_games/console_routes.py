@@ -21,6 +21,7 @@ from app.models import (
     CollectionType,
     Console,
     ConsoleLabel,
+    ItemStatus,
     VideoGameCondition,
 )
 from app.utils import DbSessionDep
@@ -31,10 +32,11 @@ consoles_router = APIRouter(prefix="/collections/{collection_id}", tags=["video 
 def _console_response(console: Console, label: ConsoleLabel) -> ConsoleResponse:
     return ConsoleResponse(
         id=console.id,
+        status=ItemStatus(console.status),
         console_label_id=label.id,
         label=label.name,
         edition=console.edition,
-        condition=VideoGameCondition(console.condition),
+        condition=VideoGameCondition(console.condition) if console.condition else None,
     )
 
 
@@ -79,8 +81,9 @@ def create_console(
     console = Console(
         collection_id=collection.id,
         console_label_id=label.id,
+        status=request.status.value,
         edition=request.edition,
-        condition=request.condition.value,
+        condition=request.condition.value if request.condition else None,
     )
     db.add(console)
     db.commit()
@@ -116,8 +119,9 @@ def update_console(
             delete_label_if_unused(db, label)
             label = new_label
 
+    console.status = request.status.value
     console.edition = request.edition
-    console.condition = request.condition.value
+    console.condition = request.condition.value if request.condition else None
     db.commit()
     db.refresh(console)
     return _console_response(console, label)

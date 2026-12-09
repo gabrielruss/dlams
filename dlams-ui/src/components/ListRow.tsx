@@ -5,14 +5,18 @@ import { Button } from "@/components/ui/button"
 
 interface ListRowProps {
   title: string
+  badge?: ReactNode
   children: ReactNode
   onSelect?: () => void
 }
 
-function ListRow({ title, children, onSelect }: ListRowProps) {
+function ListRow({ title, badge, children, onSelect }: ListRowProps) {
   const text = (
     <div className="min-w-0">
-      <p className="font-medium">{title}</p>
+      <div className="flex items-center gap-2">
+        <p className="font-medium">{title}</p>
+        {badge}
+      </div>
       <p className="text-sm text-muted-foreground">{children}</p>
     </div>
   )

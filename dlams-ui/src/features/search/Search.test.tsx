@@ -5,15 +5,16 @@ import { describe, expect, it } from "vitest"
 import { expectNoViolations } from "@/test/axe"
 import { renderApp } from "@/test/renderApp"
 import { server } from "@/test/server"
-import type { OwnedItem } from "@/types/items"
+import type { UserItem } from "@/types/items"
 
 const api = "http://localhost/api"
 
-const items: OwnedItem[] = [
+const items: UserItem[] = [
   {
     type: "game",
     id: 1,
     collection_id: 1,
+    status: "owned",
     collection_name: "Retro game shelf",
     title: "Halo 3",
     keywords: ["Xbox 360"],
@@ -23,6 +24,7 @@ const items: OwnedItem[] = [
     type: "game",
     id: 2,
     collection_id: 2,
+    status: "owned",
     collection_name: "Games to sell",
     title: "Pokémon Red",
     keywords: ["Game Boy"],
@@ -32,6 +34,7 @@ const items: OwnedItem[] = [
     type: "console",
     id: 1,
     collection_id: 1,
+    status: "owned",
     collection_name: "Retro game shelf",
     title: "Xbox 360 — Original White",
     keywords: [],
@@ -43,7 +46,7 @@ function collection(id: number, name: string) {
   return { id, owner_id: 1, name, type: "video_game", access: "owner" }
 }
 
-function signInWithItems(ownedItems: OwnedItem[] = items) {
+function signInWithItems(userItems: UserItem[] = items) {
   server.use(
     http.get(`${api}/verify`, () =>
       HttpResponse.json({
@@ -71,7 +74,7 @@ function signInWithItems(ownedItems: OwnedItem[] = items) {
       HttpResponse.json({ links: [] }),
     ),
     http.get(`${api}/console-labels`, () => HttpResponse.json({ labels: [] })),
-    http.get(`${api}/items`, () => HttpResponse.json({ items: ownedItems })),
+    http.get(`${api}/items`, () => HttpResponse.json({ items: userItems })),
   )
 }
 
@@ -226,6 +229,7 @@ describe("search", () => {
               id: 2,
               name: "Pokémon Red",
               condition: "Loose",
+              status: "owned",
               console_label_id: 2,
               console_label: "Game Boy",
               last_played: null,
@@ -256,6 +260,7 @@ describe("search", () => {
         type: "book",
         id: 4,
         collection_id: 3,
+        status: "owned",
         collection_name: "Library",
         title: "Dune",
         keywords: ["Frank Herbert"],
@@ -283,6 +288,7 @@ describe("search", () => {
             {
               id: 4,
               title: "Dune",
+              status: "owned",
               author_id: 1,
               author: "Frank Herbert",
               edition: null,
@@ -320,6 +326,57 @@ describe("search", () => {
     ).toBeInTheDocument()
     expect(searchBox()).toHaveValue("halo")
     expect(await screen.findByText("1 result")).toBeInTheDocument()
+  })
+
+  it("tags a wanted item with a Wishlist badge and opens it", async () => {
+    signInWithItems([
+      ...items,
+      {
+        type: "game",
+        id: 3,
+        collection_id: 1,
+        status: "wanted",
+        collection_name: "Retro game shelf",
+        title: "Halo 4",
+        keywords: ["Xbox 360"],
+        details: [],
+      },
+    ])
+    server.use(
+      http.get(`${api}/collections/1/games`, () =>
+        HttpResponse.json({
+          games: [
+            {
+              id: 3,
+              name: "Halo 4",
+              condition: null,
+              status: "wanted",
+              console_label_id: 1,
+              console_label: "Xbox 360",
+              last_played: null,
+              completed: false,
+            },
+          ],
+        }),
+      ),
+    )
+    const { user, container } = await openSearch()
+    await screen.findByText("4 results")
+
+    const wanted = screen.getByRole("button", { name: /^View Halo 4/ })
+    expect(within(wanted).getByText("Wishlist")).toBeInTheDocument()
+    expect(
+      within(screen.getByRole("button", { name: /^View Halo 3/ })).queryByText(
+        "Wishlist",
+      ),
+    ).not.toBeInTheDocument()
+    await expectNoViolations(container)
+
+    await user.click(wanted)
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("button", { name: "Got it" }),
+    ).toBeInTheDocument()
   })
 
   it("has no accessibility violations with results showing", async () => {

@@ -44,15 +44,15 @@ function signIn() {
           {
             collection_id: 1,
             counts: [
-              { type: "game", count: 2 },
-              { type: "console", count: 1 },
+              { type: "game", count: 2, wanted_count: 0 },
+              { type: "console", count: 1, wanted_count: 0 },
             ],
           },
           {
             collection_id: 2,
             counts: [
-              { type: "game", count: 1 },
-              { type: "console", count: 0 },
+              { type: "game", count: 1, wanted_count: 0 },
+              { type: "console", count: 0, wanted_count: 0 },
             ],
           },
         ],
@@ -222,8 +222,8 @@ describe("editing a collection", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 0 },
-                { type: "console", count: 2 },
+                { type: "game", count: 0, wanted_count: 0 },
+                { type: "console", count: 2, wanted_count: 0 },
               ],
             },
           ],
@@ -242,6 +242,35 @@ describe("editing a collection", () => {
     ).toBeInTheDocument()
   })
 
+  it("counts wishlist items apart from the collection's items", async () => {
+    signIn()
+    server.use(
+      http.get(`${api}/collections/item-counts`, () =>
+        HttpResponse.json({
+          collections: [
+            {
+              collection_id: 1,
+              counts: [
+                { type: "game", count: 2, wanted_count: 2 },
+                { type: "console", count: 0, wanted_count: 1 },
+              ],
+            },
+          ],
+        }),
+      ),
+    )
+    const { user, drawer } = await openEditDrawer()
+
+    within(drawer).getByRole("button", { name: "Delete collection" }).focus()
+    await user.keyboard("{Enter}")
+
+    expect(
+      await within(drawer).findByText(
+        /This also deletes 2 games, 3 wishlist items, and 1 share link\./,
+      ),
+    ).toBeInTheDocument()
+  })
+
   it("says an empty collection is empty", async () => {
     signIn()
     server.use(
@@ -251,8 +280,8 @@ describe("editing a collection", () => {
             {
               collection_id: 1,
               counts: [
-                { type: "game", count: 0 },
-                { type: "console", count: 0 },
+                { type: "game", count: 0, wanted_count: 0 },
+                { type: "console", count: 0, wanted_count: 0 },
               ],
             },
           ],

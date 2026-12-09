@@ -10,7 +10,7 @@ from app.collections.schemas import (
     CollectionItemCountsListResponse,
     ItemCount,
 )
-from app.models import Collection, CollectionGrant, CollectionType
+from app.models import Collection, CollectionGrant, CollectionType, ItemStatus
 from app.utils import DbSessionDep
 
 item_counts_router = APIRouter(prefix="/collections", tags=["collections"])
@@ -48,7 +48,11 @@ def list_collection_item_counts(
         counts = type_functions.count_items(db, collection_ids)
         for collection_id in collection_ids:
             counts_by_collection[collection_id] = [
-                ItemCount(type=item_type, count=item_counts.get(collection_id, 0))
+                ItemCount(
+                    type=item_type,
+                    count=item_counts.get((collection_id, ItemStatus.OWNED), 0),
+                    wanted_count=item_counts.get((collection_id, ItemStatus.WANTED), 0),
+                )
                 for item_type, item_counts in counts.items()
             ]
 

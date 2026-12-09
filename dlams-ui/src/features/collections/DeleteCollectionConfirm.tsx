@@ -7,6 +7,10 @@ import useCollectionItemCounts from "./hooks/useCollectionItemCounts"
 import useCollectionLinks from "./hooks/useCollectionLinks"
 
 const shareLinkNames: CountNames = { one: "share link", many: "share links" }
+const wishlistItemNames: CountNames = {
+  one: "wishlist item",
+  many: "wishlist items",
+}
 
 interface DeleteCollectionConfirmProps {
   collection: Collection
@@ -49,6 +53,14 @@ function DeleteCollectionConfirm({
   const countTexts = itemCounts
     .filter(({ count }) => count > 0)
     .map(({ type, count }) => countText(count, itemTypeNames[type]))
+
+  const wantedCount = itemCounts.reduce(
+    (total, { wanted_count }) => total + wanted_count,
+    0,
+  )
+  if (wantedCount > 0) {
+    countTexts.push(countText(wantedCount, wishlistItemNames))
+  }
 
   if (links.length > 0) {
     countTexts.push(countText(links.length, shareLinkNames))

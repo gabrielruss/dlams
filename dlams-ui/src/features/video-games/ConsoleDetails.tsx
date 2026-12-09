@@ -6,10 +6,15 @@ interface ConsoleDetailsProps {
 }
 
 function ConsoleDetails({ consoleRecord }: ConsoleDetailsProps) {
+  const editionRow = { label: "Edition", value: consoleRecord.edition }
+  if (consoleRecord.status === "wanted") {
+    return <ItemDetailRows rows={[editionRow]} />
+  }
+
   return (
     <ItemDetailRows
       rows={[
-        { label: "Edition", value: consoleRecord.edition },
+        editionRow,
         { label: "Condition", value: consoleRecord.condition },
       ]}
     />

@@ -9,12 +9,14 @@ import {
   type GameFormValues,
 } from "@/features/video-games/schemas"
 import type { GameCreate, GameRecord } from "@/features/video-games/types"
+import type { ItemStatus } from "@/types/items"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
 import { invalidateVideoGameCollection } from "../invalidateVideoGameCollection"
 
 interface UseGameDrawerContentOptions {
   collectionId: number
   openedGame: GameRecord | undefined
+  addedGameStatus: ItemStatus
   onClose: () => void
 }
 
@@ -26,9 +28,15 @@ const emptyGameFormValues: GameFormValues = {
   completed: false,
 }
 
+const wantedGameFields = {
+  condition: null,
+  last_played: null,
+  completed: false,
+}
+
 const gameFormValues = (game: GameRecord): GameFormValues => ({
   name: game.name,
-  condition: game.condition,
+  condition: game.condition ?? emptyGameFormValues.condition,
   consoleLabel: game.console_label,
   lastPlayed: game.last_played ?? "",
   completed: game.completed,
@@ -37,12 +45,18 @@ const gameFormValues = (game: GameRecord): GameFormValues => ({
 function useGameDrawerContent({
   collectionId,
   openedGame,
+  addedGameStatus,
   onClose,
 }: UseGameDrawerContentOptions) {
   const queryClient = useQueryClient()
   const [shownGame, setShownGame] = useState(openedGame)
   if (openedGame && openedGame !== shownGame) setShownGame(openedGame)
 
+  const [isMarkingOwned, setIsMarkingOwned] = useState(false)
+  const status = isMarkingOwned
+    ? "owned"
+    : (shownGame?.status ?? addedGameStatus)
+  const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<GameFormValues>({
     resolver: zodResolver(gameFormSchema),
@@ -54,7 +68,10 @@ function useGameDrawerContent({
       id === null
         ? gamesApi.create(collectionId, data)
         : gamesApi.update(collectionId, id, data),
-    onSuccess: () => invalidateVideoGameCollection(queryClient, collectionId),
+    onSuccess: () => {
+      onClose()
+      return invalidateVideoGameCollection(queryClient, collectionId)
+    },
   })
   const deleteMutation = useMutation({
     mutationFn: (gameId: number) => gamesApi.delete(collectionId, gameId),
@@ -80,20 +97,30 @@ function useGameDrawerContent({
     }
     clearErrors()
     setIsEditing(false)
+    setIsMarkingOwned(false)
+  }
+
+  const startMarkingOwned = () => {
+    startEditing()
+    setIsMarkingOwned(true)
   }
 
   const saveGame = (values: GameFormValues) => {
     const data: GameCreate = {
+      status,
       name: values.name,
-      condition: values.condition,
       console_label: values.consoleLabel,
-      last_played: values.lastPlayed || null,
-      completed: values.completed,
+      ...(isWanted
+        ? wantedGameFields
+        : {
+            condition: values.condition,
+            last_played: values.lastPlayed || null,
+            completed: values.completed,
+          }),
     }
     saveMutation.mutate(
       { id: shownGame?.id ?? null, data },
       {
-        onSuccess: leaveForm,
         onError: (error) =>
           setFieldErrorsFromApi(form, error, {
             console_label: "consoleLabel",
@@ -112,12 +139,15 @@ function useGameDrawerContent({
   return {
     form,
     shownGame,
+    isWanted,
+    isMarkingOwned,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,
     isDeleting: deleteMutation.isPending,
     isSaving: saveMutation.isPending,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveGame,
     deleteGame,

@@ -1,5 +1,6 @@
 import CollectionNotices from "@/components/CollectionNotices"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { itemsWithStatus } from "@/lib/itemStatus"
 import { canWriteCollection } from "@/lib/permissions"
 import type { Collection } from "@/types/collections"
 import BookManager from "./BookManager"
@@ -25,7 +26,14 @@ function BooksWorkspace({ collection }: BooksWorkspaceProps) {
       )}
       <BookManager
         collectionId={collection.id}
-        books={books}
+        books={itemsWithStatus(books, "wanted")}
+        status="wanted"
+        canWrite={canWrite}
+      />
+      <BookManager
+        collectionId={collection.id}
+        books={itemsWithStatus(books, "owned")}
+        status="owned"
         canWrite={canWrite}
       />
     </div>

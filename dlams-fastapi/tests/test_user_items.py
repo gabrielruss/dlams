@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app.auth.utils import get_current_user
-from app.collections.item_routes import list_owned_items
+from app.collections.item_routes import list_user_items
 from app.collections.schemas import ItemResponse, ItemType
 from app.db import Base
 from app.main import app
@@ -22,11 +22,12 @@ from app.models import (
     Console,
     ConsoleLabel,
     Game,
+    ItemStatus,
     User,
 )
 
 
-class OwnedItemsTests(unittest.TestCase):
+class UserItemsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.engine = create_engine("sqlite:///:memory:")
         Base.metadata.create_all(self.engine)
@@ -95,7 +96,7 @@ class OwnedItemsTests(unittest.TestCase):
         self.engine.dispose()
 
     def items(self) -> list[ItemResponse]:
-        return list_owned_items(self.db, self.user).items
+        return list_user_items(self.db, self.user).items
 
     def test_lists_items_from_every_owned_collection_only(self) -> None:
         listed = {(item.type, item.id) for item in self.items()}
@@ -121,6 +122,7 @@ class OwnedItemsTests(unittest.TestCase):
                 id=self.halo.id,
                 collection_id=self.shelf.id,
                 collection_name="Shelf",
+                status=ItemStatus.OWNED,
                 title="Halo 3",
                 keywords=["Xbox 360"],
                 details=["Loose", "Completed", "Last played 10-01-2026"],
@@ -137,6 +139,7 @@ class OwnedItemsTests(unittest.TestCase):
                 id=self.console.id,
                 collection_id=self.shelf.id,
                 collection_name="Shelf",
+                status=ItemStatus.OWNED,
                 title="Xbox 360 — Original white",
                 keywords=[],
                 details=["CIB"],
@@ -152,8 +155,7 @@ class OwnedItemsTests(unittest.TestCase):
             collection_id=collection.id,
             author_id=author.id,
             title="Dune",
-            format="Paperback",
-            **fields,
+            **{"format": "Paperback", **fields},
         )
         self.db.add(book)
         self.db.commit()
@@ -175,6 +177,7 @@ class OwnedItemsTests(unittest.TestCase):
                     id=book.id,
                     collection_id=book.collection_id,
                     collection_name="Library",
+                    status=ItemStatus.OWNED,
                     title="Dune",
                     keywords=["Frank Herbert", "2017 cover"],
                     details=["Paperback", "Finished 11-01-2026"],
@@ -190,6 +193,39 @@ class OwnedItemsTests(unittest.TestCase):
         self.assertEqual(book.keywords, ["Frank Herbert"])
         self.assertEqual(book.details, ["Paperback"])
 
+    def test_wanted_items_are_listed_with_their_status_and_no_details(
+        self,
+    ) -> None:
+        wanted_console = Console(
+            collection_id=self.shelf.id,
+            console_label_id=self.ps2.id,
+            status="wanted",
+        )
+        wanted_game = Game(
+            collection_id=self.shelf.id,
+            console_label_id=self.ps2.id,
+            name="Shadow of the Colossus",
+            status="wanted",
+        )
+        self.db.add_all([wanted_console, wanted_game])
+        self.db.commit()
+        wanted_book = self.add_book(self.user, status="wanted", format=None)
+
+        wanted = {
+            (item.type, item.id): item.details
+            for item in self.items()
+            if item.status == ItemStatus.WANTED
+        }
+
+        self.assertEqual(
+            wanted,
+            {
+                (ItemType.CONSOLE, wanted_console.id): [],
+                (ItemType.GAME, wanted_game.id): [],
+                (ItemType.BOOK, wanted_book.id): [],
+            },
+        )
+
     def test_items_are_sorted_by_title_ignoring_case(self) -> None:
         self.halo.name = "halo 3"
         self.db.commit()
@@ -203,7 +239,7 @@ class OwnedItemsTests(unittest.TestCase):
         self.db.add(newcomer)
         self.db.commit()
 
-        self.assertEqual(list_owned_items(self.db, newcomer).items, [])
+        self.assertEqual(list_user_items(self.db, newcomer).items, [])
 
     def test_the_query_count_does_not_grow_with_the_items(self) -> None:
         for number in range(20):

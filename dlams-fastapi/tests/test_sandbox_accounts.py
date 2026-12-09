@@ -31,6 +31,7 @@ from app.models import (
     Console,
     ConsoleLabel,
     Game,
+    ItemStatus,
     User,
     UserRole,
     VideoGameCondition,
@@ -231,6 +232,25 @@ class SandboxAccountTests(unittest.TestCase):
         collection = self.sandbox_collection(sandbox_user)
         for index in range(27):
             self.add_game(collection, f"Game {index}")
+
+        with self.assertRaises(HTTPException) as raised:
+            self.add_game(collection)
+
+        self.assertEqual(raised.exception.status_code, 403)
+
+    def test_wanted_items_count_toward_the_sandbox_item_limit(self) -> None:
+        sandbox_user = create_sandbox_user(self.db)
+        collection = self.sandbox_collection(sandbox_user)
+        for index in range(27):
+            create_game(
+                GameCreate(
+                    status=ItemStatus.WANTED,
+                    name=f"Wanted {index}",
+                    console_label="Xbox 360",
+                ),
+                collection,
+                self.db,
+            )
 
         with self.assertRaises(HTTPException) as raised:
             self.add_game(collection)

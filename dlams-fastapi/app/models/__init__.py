@@ -7,6 +7,7 @@ from app.models.collection import (
     CollectionGrant,
     CollectionLink,
     CollectionType,
+    ItemStatus,
 )
 from app.models.user import RegistrationInvitation, User, UserRole
 from app.models.video_games import (
@@ -28,6 +29,7 @@ __all__ = [
     "CollectionType",
     "ConsoleLabel",
     "Game",
+    "ItemStatus",
     "RegistrationInvitation",
     "VideoGameCondition",
     "User",

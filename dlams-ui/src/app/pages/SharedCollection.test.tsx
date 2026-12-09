@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, within } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 import { expectNoViolations } from "@/test/axe"
@@ -6,6 +6,14 @@ import { server } from "@/test/server"
 import { renderApp } from "@/test/renderApp"
 
 const api = "http://localhost/api"
+
+function cardTitled(title: string) {
+  const card = screen
+    .getByRole("heading", { name: title, level: 2 })
+    .closest<HTMLElement>('[data-slot="card"]')
+  if (!card) throw new Error(`No card titled ${title}`)
+  return card
+}
 
 function shareCollection() {
   server.use(
@@ -16,6 +24,7 @@ function shareCollection() {
         consoles: [
           {
             id: 1,
+            status: "owned",
             console_label_id: 1,
             label: "Xbox 360",
             edition: "Original White",
@@ -27,6 +36,7 @@ function shareCollection() {
             id: 1,
             name: "Halo 3",
             condition: "CIB",
+            status: "owned",
             console_label_id: 1,
             console_label: "Xbox 360",
             last_played: null,
@@ -36,6 +46,7 @@ function shareCollection() {
             id: 2,
             name: "Pokémon Red",
             condition: "Loose",
+            status: "owned",
             console_label_id: 2,
             console_label: "Game Boy",
             last_played: null,
@@ -60,6 +71,7 @@ function shareBookCollection() {
           {
             id: 1,
             title: "Dune",
+            status: "owned",
             author_id: 1,
             author: "Frank Herbert",
             edition: null,
@@ -69,6 +81,7 @@ function shareBookCollection() {
           {
             id: 2,
             title: "Emma",
+            status: "owned",
             author_id: 2,
             author: "Jane Austen",
             edition: null,
@@ -207,6 +220,143 @@ describe("the shared collection page", () => {
       screen.queryByRole("button", { name: /^(Add|Edit|Delete|View)/ }),
     ).not.toBeInTheDocument()
     await expectNoViolations(container)
+  })
+
+  it("leaves wishlist items out of the counts", async () => {
+    server.use(
+      http.get(`${api}/shared/token-3`, () =>
+        HttpResponse.json({
+          name: "Library",
+          type: "book",
+          consoles: [],
+          games: [],
+          books: [
+            {
+              id: 1,
+              title: "Dune",
+              status: "owned",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: "Paperback",
+              finished_reading: null,
+            },
+            {
+              id: 2,
+              title: "Dune Messiah",
+              status: "wanted",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: null,
+              finished_reading: null,
+            },
+          ],
+        }),
+      ),
+    )
+
+    renderApp("/s/token-3")
+
+    expect((await screen.findAllByText("1 book")).length).toBeGreaterThan(0)
+    expect(screen.queryByText("2 books")).not.toBeInTheDocument()
+  })
+
+  it("shows wanted games and consoles in their own cards", async () => {
+    server.use(
+      http.get(`${api}/shared/token-4`, () =>
+        HttpResponse.json({
+          name: "Retro game shelf",
+          type: "video_game",
+          consoles: [],
+          games: [
+            {
+              id: 1,
+              name: "Halo 3",
+              condition: "CIB",
+              status: "owned",
+              console_label_id: 1,
+              console_label: "Xbox 360",
+              last_played: null,
+              completed: false,
+            },
+            {
+              id: 2,
+              name: "Halo 4",
+              condition: null,
+              status: "wanted",
+              console_label_id: 1,
+              console_label: "Xbox 360",
+              last_played: null,
+              completed: false,
+            },
+          ],
+          books: [],
+        }),
+      ),
+    )
+
+    const { container } = renderApp("/s/token-4")
+    await screen.findByText("Halo 4")
+
+    const wantedGames = cardTitled("Wanted games")
+    expect(within(wantedGames).getByText("Halo 4")).toBeInTheDocument()
+    expect(within(wantedGames).queryByText("Halo 3")).not.toBeInTheDocument()
+    expect(
+      within(cardTitled("Games")).queryByText("Halo 4"),
+    ).not.toBeInTheDocument()
+    expect(
+      within(cardTitled("Wanted consoles")).getByText("No wanted consoles."),
+    ).toBeInTheDocument()
+    await expectNoViolations(container)
+  })
+
+  it("leaves the wanted cards off when nothing is wanted", async () => {
+    shareCollection()
+
+    renderApp("/s/token-1")
+    await screen.findByText("Halo 3")
+
+    expect(
+      screen.queryByRole("heading", { name: "Wanted games" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("heading", { name: "Wanted consoles" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows a wanted book in its own card without a format", async () => {
+    server.use(
+      http.get(`${api}/shared/token-5`, () =>
+        HttpResponse.json({
+          name: "Library",
+          type: "book",
+          consoles: [],
+          games: [],
+          books: [
+            {
+              id: 2,
+              title: "Dune Messiah",
+              status: "wanted",
+              author_id: 1,
+              author: "Frank Herbert",
+              edition: null,
+              format: null,
+              finished_reading: null,
+            },
+          ],
+        }),
+      ),
+    )
+
+    renderApp("/s/token-5")
+    await screen.findByText("Dune Messiah")
+
+    const wantedBooks = cardTitled("Wanted books")
+    expect(within(wantedBooks).getByText("Frank Herbert")).toBeInTheDocument()
+    expect(
+      within(cardTitled("Books")).getByText("No books in this collection yet."),
+    ).toBeInTheDocument()
   })
 
   it("narrows a book collection by author", async () => {

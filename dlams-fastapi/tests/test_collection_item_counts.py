@@ -117,6 +117,44 @@ class CollectionItemCountTests(unittest.TestCase):
 
         self.assertEqual(self.counts(self.other), {self.library.id: {"book": 3}})
 
+    def test_wanted_items_are_counted_apart_from_owned_items(self) -> None:
+        self.db.add_all(
+            [
+                Game(
+                    collection_id=self.games.id,
+                    console_label_id=self.label.id,
+                    name="Wanted game",
+                    status="wanted",
+                ),
+                Book(
+                    collection_id=self.library.id,
+                    author_id=self.author.id,
+                    title="Wanted book",
+                    status="wanted",
+                ),
+            ]
+        )
+        self.db.commit()
+
+        response = list_collection_item_counts(self.db, self.user)
+        counts = {
+            (collection.collection_id, item.type.value): (
+                item.count,
+                item.wanted_count,
+            )
+            for collection in response.collections
+            for item in collection.counts
+        }
+
+        self.assertEqual(
+            counts,
+            {
+                (self.games.id, "console"): (1, 0),
+                (self.games.id, "game"): (2, 1),
+                (self.library.id, "book"): (3, 1),
+            },
+        )
+
     def test_the_query_count_does_not_grow_with_the_collections(self) -> None:
         for _ in range(5):
             self.add_games(self.add_collection(self.user, "video_game"), 1)

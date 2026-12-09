@@ -77,9 +77,6 @@ function CollectionNavigation() {
                     <span className="truncate font-medium">
                       {collection.name}
                     </span>
-                    <span className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-xs text-background">
-                      {collection.access}
-                    </span>
                   </span>
                   <CollectionStats collection={collection} />
                 </Button>

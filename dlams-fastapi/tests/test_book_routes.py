@@ -19,7 +19,7 @@ from app.collections.books.book_routes import (
 )
 from app.collections.books.schemas import BookCreate, BookResponse, BookUpdate
 from app.db import Base
-from app.models import Book, Collection, User
+from app.models import Book, Collection, ItemStatus, User
 
 
 class BookRouteTests(unittest.TestCase):
@@ -53,6 +53,7 @@ class BookRouteTests(unittest.TestCase):
 
     def book_fields(self, **fields) -> dict:
         return {
+            "status": "owned",
             "title": "Dune",
             "author": "Frank Herbert",
             "format": "Paperback",
@@ -118,6 +119,42 @@ class BookRouteTests(unittest.TestCase):
             with self.subTest(fields=fields):
                 with self.assertRaises(ValidationError):
                     BookCreate(**self.book_fields(**fields))
+
+    def test_a_wanted_book_needs_no_format_and_has_no_finish_date(self) -> None:
+        self.add_book(status="wanted", format=None)
+        self.add_book(title="Dune Messiah", status="wanted", format="Hardcover")
+
+        books = list_books(self.shelf, self.db).books
+        self.assertEqual(
+            [(book.status, book.format) for book in books],
+            [(ItemStatus.WANTED, None), (ItemStatus.WANTED, "Hardcover")],
+        )
+        with self.assertRaises(ValidationError) as raised:
+            BookCreate(
+                **self.book_fields(status="wanted", finished_reading=date(2026, 11, 1))
+            )
+        error = raised.exception.errors()[0]
+        self.assertEqual(error["type"], "value_error")
+        self.assertEqual(error["loc"], ("finished_reading",))
+
+    def test_got_it_needs_a_format_and_keeps_the_books_id(self) -> None:
+        wanted = self.add_book(status="wanted", format=None)
+
+        with self.assertRaises(ValidationError) as raised:
+            BookUpdate(**self.book_fields(format=None))
+        error = raised.exception.errors()[0]
+        self.assertEqual(error["type"], "missing")
+        self.assertEqual(error["loc"], ("format",))
+
+        owned = update_book(
+            wanted.id,
+            BookUpdate(**self.book_fields(finished_reading=date(2026, 11, 1))),
+            self.shelf,
+            self.db,
+        )
+        self.assertEqual(owned.id, wanted.id)
+        self.assertEqual(owned.status, ItemStatus.OWNED)
+        self.assertEqual(owned.format, "Paperback")
 
     def test_updating_a_book_drops_an_author_no_book_uses(self) -> None:
         book = self.add_book()

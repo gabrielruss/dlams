@@ -13,6 +13,7 @@ import { videoGameConditions } from "@/features/video-games/types"
 
 interface ConsoleFormProps {
   form: UseFormReturn<ConsoleFormValues>
+  isWanted: boolean
   consoleLabelOptions: string[]
   isSaving: boolean
   formError: string | null
@@ -22,6 +23,7 @@ interface ConsoleFormProps {
 
 function ConsoleForm({
   form,
+  isWanted,
   consoleLabelOptions,
   isSaving,
   formError,
@@ -73,24 +75,28 @@ function ConsoleForm({
             </Field>
           )}
         />
-        <Controller
-          control={form.control}
-          name="condition"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="console-condition">Condition</FieldLabel>
-              <OptionSelect
-                id="console-condition"
-                name={field.name}
-                options={videoGameConditions}
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        {!isWanted && (
+          <Controller
+            control={form.control}
+            name="condition"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="console-condition">Condition</FieldLabel>
+                <OptionSelect
+                  id="console-condition"
+                  name={field.name}
+                  options={videoGameConditions}
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
         {formError && (
           <Alert variant="destructive">
             <AlertDescription>{formError}</AlertDescription>

@@ -1,18 +1,18 @@
 import { apiRequest } from "./client"
 import { queryOptions } from "@tanstack/react-query"
-import type { OwnedItem } from "@/types/items"
+import type { UserItem } from "@/types/items"
 
 export const itemKeys = {
   all: ["items"] as const,
-  owned: () => [...itemKeys.all, "owned"] as const,
+  user: () => [...itemKeys.all, "user"] as const,
 }
 
 export const itemsApi = {
-  listOwned: () => apiRequest<{ items: OwnedItem[] }>("/items"),
+  listUserItems: () => apiRequest<{ items: UserItem[] }>("/items"),
 }
 
-export const ownedItemsQueryOptions = () =>
+export const userItemsQueryOptions = () =>
   queryOptions({
-    queryKey: itemKeys.owned(),
-    queryFn: itemsApi.listOwned,
+    queryKey: itemKeys.user(),
+    queryFn: itemsApi.listUserItems,
   })

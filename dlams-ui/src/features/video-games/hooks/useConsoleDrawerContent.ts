@@ -9,12 +9,14 @@ import {
   type ConsoleFormValues,
 } from "@/features/video-games/schemas"
 import type { ConsoleCreate, ConsoleRecord } from "@/features/video-games/types"
+import type { ItemStatus } from "@/types/items"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
 import { invalidateVideoGameCollection } from "../invalidateVideoGameCollection"
 
 interface UseConsoleDrawerContentOptions {
   collectionId: number
   openedConsole: ConsoleRecord | undefined
+  addedConsoleStatus: ItemStatus
   onClose: () => void
 }
 
@@ -29,12 +31,13 @@ const consoleFormValues = (
 ): ConsoleFormValues => ({
   label: consoleRecord.label,
   edition: consoleRecord.edition ?? "",
-  condition: consoleRecord.condition,
+  condition: consoleRecord.condition ?? emptyConsoleFormValues.condition,
 })
 
 function useConsoleDrawerContent({
   collectionId,
   openedConsole,
+  addedConsoleStatus,
   onClose,
 }: UseConsoleDrawerContentOptions) {
   const queryClient = useQueryClient()
@@ -42,6 +45,11 @@ function useConsoleDrawerContent({
   if (openedConsole && openedConsole !== shownConsole)
     setShownConsole(openedConsole)
 
+  const [isMarkingOwned, setIsMarkingOwned] = useState(false)
+  const status = isMarkingOwned
+    ? "owned"
+    : (shownConsole?.status ?? addedConsoleStatus)
+  const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<ConsoleFormValues>({
     resolver: zodResolver(consoleFormSchema),
@@ -53,7 +61,10 @@ function useConsoleDrawerContent({
       id === null
         ? consolesApi.create(collectionId, data)
         : consolesApi.update(collectionId, id, data),
-    onSuccess: () => invalidateVideoGameCollection(queryClient, collectionId),
+    onSuccess: () => {
+      onClose()
+      return invalidateVideoGameCollection(queryClient, collectionId)
+    },
   })
   const deleteMutation = useMutation({
     mutationFn: (consoleId: number) =>
@@ -80,18 +91,24 @@ function useConsoleDrawerContent({
     }
     clearErrors()
     setIsEditing(false)
+    setIsMarkingOwned(false)
+  }
+
+  const startMarkingOwned = () => {
+    startEditing()
+    setIsMarkingOwned(true)
   }
 
   const saveConsole = (values: ConsoleFormValues) => {
     const data: ConsoleCreate = {
+      status,
       label: values.label,
       edition: values.edition || null,
-      condition: values.condition,
+      condition: isWanted ? null : values.condition,
     }
     saveMutation.mutate(
       { id: shownConsole?.id ?? null, data },
       {
-        onSuccess: leaveForm,
         onError: (error) => setFieldErrorsFromApi(form, error),
       },
     )
@@ -109,12 +126,15 @@ function useConsoleDrawerContent({
   return {
     form,
     shownConsole,
+    isWanted,
+    isMarkingOwned,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,
     isDeleting: deleteMutation.isPending,
     isSaving: saveMutation.isPending,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveConsole,
     deleteConsole,

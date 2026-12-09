@@ -7,12 +7,17 @@ interface BookDetailsProps {
 }
 
 function BookDetails({ book }: BookDetailsProps) {
+  const wantedRows = [
+    { label: "Author", value: book.author },
+    { label: "Edition", value: book.edition },
+    { label: "Format", value: book.format },
+  ]
+  if (book.status === "wanted") return <ItemDetailRows rows={wantedRows} />
+
   return (
     <ItemDetailRows
       rows={[
-        { label: "Author", value: book.author },
-        { label: "Edition", value: book.edition },
-        { label: "Format", value: book.format },
+        ...wantedRows,
         {
           label: "Finished reading",
           value: book.finished_reading

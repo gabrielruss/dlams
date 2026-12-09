@@ -8,11 +8,13 @@ os.environ.setdefault("SECRET_KEY", "test-only-secret")
 from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.collections.video_games.console_routes import (
     create_console,
     delete_console,
+    list_consoles,
     update_console,
 )
 from app.collections.video_games.game_routes import (
@@ -29,7 +31,7 @@ from app.collections.video_games.schemas import (
     GameUpdate,
 )
 from app.db import Base
-from app.models import Collection, Console, ConsoleLabel, Game, User
+from app.models import Collection, Console, ConsoleLabel, Game, ItemStatus, User
 from app.models.video_games import VideoGameCondition
 
 
@@ -114,6 +116,7 @@ class VideoGamesRouteTests(unittest.TestCase):
         updated = update_console(
             console.id,
             ConsoleUpdate(
+                status=ItemStatus.OWNED,
                 label="xbox 360",
                 edition=None,
                 condition=VideoGameCondition.CIB,
@@ -142,8 +145,9 @@ class VideoGamesRouteTests(unittest.TestCase):
             self.assertEqual(self.db.query(model).count(), 0)
 
     def test_blank_text_is_rejected(self) -> None:
-        console = {"label": "PS2", "condition": "CIB"}
+        console = {"status": "owned", "label": "PS2", "condition": "CIB"}
         game = {
+            "status": "owned",
             "name": "Game",
             "condition": "CIB",
             "console_label": "PS2",
@@ -170,7 +174,12 @@ class VideoGamesRouteTests(unittest.TestCase):
             for value, expected in ((" White ", "White"), ("  ", None), (None, None)):
                 with self.subTest(schema=schema.__name__, value=value):
                     request = schema.model_validate(
-                        {"label": "PS2", "edition": value, "condition": "CIB"}
+                        {
+                            "status": "owned",
+                            "label": "PS2",
+                            "edition": value,
+                            "condition": "CIB",
+                        }
                     )
                     self.assertEqual(request.edition, expected)
 
@@ -180,6 +189,7 @@ class VideoGamesRouteTests(unittest.TestCase):
             with self.subTest(schema=schema.__name__):
                 with self.assertRaises(ValidationError):
                     schema(
+                        status=ItemStatus.OWNED,
                         name="Game",
                         condition=VideoGameCondition.LOOSE,
                         console_label="Xbox 360",
@@ -187,6 +197,7 @@ class VideoGamesRouteTests(unittest.TestCase):
                         completed=False,
                     )
                 game = schema(
+                    status=ItemStatus.OWNED,
                     name="Game",
                     condition=VideoGameCondition.LOOSE,
                     console_label="Xbox 360",
@@ -252,6 +263,7 @@ class VideoGamesRouteTests(unittest.TestCase):
         updated = update_game(
             game.id,
             GameUpdate(
+                status=ItemStatus.OWNED,
                 name="Example game",
                 condition=VideoGameCondition.LOOSE,
                 console_label="PS3",
@@ -295,7 +307,11 @@ class VideoGamesRouteTests(unittest.TestCase):
 
         update_console(
             console.id,
-            ConsoleUpdate(label="Xbox", condition=VideoGameCondition.CIB),
+            ConsoleUpdate(
+                status=ItemStatus.OWNED,
+                label="Xbox",
+                condition=VideoGameCondition.CIB,
+            ),
             self.collection,
             self.db,
         )
@@ -316,6 +332,119 @@ class VideoGamesRouteTests(unittest.TestCase):
 
         self.assertEqual(self.db.query(Console).count(), 0)
         self.assertEqual(list_console_labels(self.db, self.owner).labels, [])
+
+    def test_a_wanted_console_and_game_have_no_owned_fields(self) -> None:
+        create_console(
+            ConsoleCreate(status=ItemStatus.WANTED, label="Dreamcast"),
+            self.collection,
+            self.db,
+        )
+        create_game(
+            GameCreate(
+                status=ItemStatus.WANTED, name="Shenmue", console_label="Dreamcast"
+            ),
+            self.collection,
+            self.db,
+        )
+
+        console = list_consoles(self.collection, self.db).consoles[0]
+        game = list_games(self.collection, self.db).games[0]
+        self.assertEqual(console.status, ItemStatus.WANTED)
+        self.assertIsNone(console.condition)
+        self.assertEqual(game.status, ItemStatus.WANTED)
+        self.assertIsNone(game.condition)
+        self.assertIsNone(game.last_played)
+        self.assertFalse(game.completed)
+
+    def test_got_it_makes_a_wanted_game_owned_and_keeps_its_id(self) -> None:
+        wanted = create_game(
+            GameCreate(
+                status=ItemStatus.WANTED, name="Shenmue", console_label="Dreamcast"
+            ),
+            self.collection,
+            self.db,
+        )
+
+        owned = update_game(
+            wanted.id,
+            GameUpdate(
+                status=ItemStatus.OWNED,
+                name="Shenmue",
+                console_label="Dreamcast",
+                condition=VideoGameCondition.CIB,
+                completed=True,
+            ),
+            self.collection,
+            self.db,
+        )
+
+        self.assertEqual(owned.id, wanted.id)
+        self.assertEqual(owned.status, ItemStatus.OWNED)
+        self.assertEqual(owned.condition, VideoGameCondition.CIB)
+        self.assertTrue(owned.completed)
+
+    def test_condition_is_required_when_owned_and_refused_when_wanted(self) -> None:
+        console = {"status": "owned", "label": "PS2"}
+        game = {"status": "owned", "name": "Game", "console_label": "PS2"}
+        today = datetime.now(UTC).date().isoformat()
+        for schema, body, field, error_type in (
+            (ConsoleCreate, console, "condition", "missing"),
+            (ConsoleUpdate, console, "condition", "missing"),
+            (GameCreate, game, "condition", "missing"),
+            (GameUpdate, game, "condition", "missing"),
+            (
+                ConsoleCreate,
+                {**console, "status": "wanted", "condition": "CIB"},
+                "condition",
+                "value_error",
+            ),
+            (
+                GameUpdate,
+                {**game, "status": "wanted", "condition": "CIB"},
+                "condition",
+                "value_error",
+            ),
+            (
+                GameCreate,
+                {**game, "status": "wanted", "last_played": today},
+                "last_played",
+                "value_error",
+            ),
+            (
+                GameUpdate,
+                {**game, "status": "wanted", "completed": True},
+                "completed",
+                "value_error",
+            ),
+        ):
+            with self.subTest(schema=schema.__name__, body=body):
+                with self.assertRaises(ValidationError) as raised:
+                    schema.model_validate(body)
+                error = raised.exception.errors()[0]
+                self.assertEqual(error["type"], error_type)
+                self.assertEqual(error["loc"], (field,))
+
+    def test_the_database_refuses_owned_fields_on_a_wanted_game(self) -> None:
+        label = ConsoleLabel(user_id=self.owner.id, name="PS2")
+        self.db.add(label)
+        self.db.commit()
+        for fields in (
+            {"status": "wanted", "condition": "CIB"},
+            {"status": "wanted", "completed": True},
+            {"status": "owned"},
+        ):
+            with self.subTest(fields=fields):
+                self.db.add(
+                    Game(
+                        collection_id=self.collection.id,
+                        console_label_id=label.id,
+                        name="Game",
+                        **fields,
+                    )
+                )
+                with self.assertRaises(IntegrityError):
+                    self.db.flush()
+                self.db.rollback()
 
 
 if __name__ == "__main__":

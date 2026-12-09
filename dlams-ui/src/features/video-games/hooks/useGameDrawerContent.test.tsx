@@ -14,6 +14,7 @@ const game: GameRecord = {
   id: 1,
   name: "Halo 3",
   condition: "CIB",
+  status: "owned",
   console_label_id: 1,
   console_label: "Xbox 360",
   last_played: null,
@@ -30,7 +31,12 @@ function renderDrawerContent() {
   const onClose = vi.fn()
   const rendered = renderHook(
     ({ openedGame }: { openedGame: GameRecord | undefined }) =>
-      useGameDrawerContent({ collectionId: 1, openedGame, onClose }),
+      useGameDrawerContent({
+        collectionId: 1,
+        openedGame,
+        addedGameStatus: "owned",
+        onClose,
+      }),
     { wrapper, initialProps: { openedGame: game as GameRecord | undefined } },
   )
   return { ...rendered, onClose }

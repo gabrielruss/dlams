@@ -1,12 +1,17 @@
+export const itemStatuses = ["owned", "wanted"] as const
+
+export type ItemStatus = (typeof itemStatuses)[number]
+
 export const itemTypes = ["console", "game", "book"] as const
 
 export type ItemType = (typeof itemTypes)[number]
 
-export interface OwnedItem {
+export interface UserItem {
   type: ItemType
   id: number
   collection_id: number
   collection_name: string
+  status: ItemStatus
   title: string
   keywords: string[]
   details: string[]
@@ -15,6 +20,7 @@ export interface OwnedItem {
 export interface ItemCount {
   type: ItemType
   count: number
+  wanted_count: number
 }
 
 export interface CollectionItemCounts {
