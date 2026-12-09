@@ -39,8 +39,10 @@ never appended to. History lives in git and `docs/decisions.md`.
   extracted), wanted view shows only wanted fields; 118 UI tests, lint,
   format check, build. Step 2 done 2026-12-09: video games' "Got it"
   button (in `ItemActions`, wanted items only) opens the form with every
-  field, titled "Add game to collection"; saving makes the item owned,
-  and the owned card's drawer then shows it (same `?item=` link). 121 UI
+  field, titled "Add game to collection"; saving makes the item owned.
+  Every successful save (add, edit, Got it) now closes the drawer before
+  the lists refresh (owner, 2026-12-09: handing a Got it item off to the
+  owned card's drawer made the screen jump, and edits match it). 121 UI
   tests, lint, format check, build. Step 3 done 2026-12-09: share page
   shows "Wanted consoles"/"Wanted games" (and "Wanted books") cards above
   the owned cards, only when the collection has wanted items

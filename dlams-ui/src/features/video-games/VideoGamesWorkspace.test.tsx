@@ -151,7 +151,7 @@ describe("video game collection access", () => {
     expect(within(drawer).getByLabelText("Game name")).toHaveValue("Halo 3")
   })
 
-  it("returns to the view with the new values after saving", async () => {
+  it("closes and lists the new values after saving", async () => {
     signInWithCollection("owner")
     const game = {
       id: 1,
@@ -187,16 +187,11 @@ describe("video game collection access", () => {
     await user.clear(name)
     await user.keyboard("Halo 3: ODST{Enter}")
 
-    expect(
-      await within(drawer).findByRole("heading", { name: "Halo 3: ODST" }),
-    ).toBeInTheDocument()
-    expect(savedName).toBe("Halo 3: ODST")
-    expect(screen.getByRole("dialog")).toBeInTheDocument()
-    within(drawer).getByRole("button", { name: "Edit" }).focus()
-    await user.keyboard("{Enter}")
-    expect(within(drawer).getByLabelText("Game name")).toHaveValue(
-      "Halo 3: ODST",
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     )
+    expect(await screen.findByText("Halo 3: ODST")).toBeInTheDocument()
+    expect(savedName).toBe("Halo 3: ODST")
   })
 
   it("saves a game's condition and completed choices", async () => {
@@ -528,7 +523,7 @@ describe("video game collection access", () => {
     expect(within(drawer).queryByRole("alert")).not.toBeInTheDocument()
   })
 
-  it("switches a console between its view and form, and saves back to the view", async () => {
+  it("switches a console between its view and form, and closes after saving", async () => {
     signInWithCollection("owner")
     const consoleRecord = {
       id: 1,
@@ -566,10 +561,10 @@ describe("video game collection access", () => {
     await user.clear(edition)
     await user.keyboard("Elite{Enter}")
 
-    expect(await within(drawer).findByText("Elite")).toBeInTheDocument()
-    expect(
-      within(drawer).getByRole("heading", { name: "Xbox 360" }),
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByText("Xbox 360 — Elite")).toBeInTheDocument()
     expect(savedEdition).toBe("Elite")
   })
 
@@ -899,7 +894,7 @@ describe("the video game wishlist", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("moves a wanted game into the collection with Got it", async () => {
+  it("moves a wanted game into the collection with Got it, then closes", async () => {
     signInWithCollection("owner")
     let games: unknown[] = [wantedGame]
     let savedBody: unknown = null
@@ -939,19 +934,13 @@ describe("the video game wishlist", () => {
         completed: false,
       }),
     )
-    const ownedDrawer = await screen.findByRole("dialog")
-    expect(
-      await within(ownedDrawer).findByText("Condition"),
-    ).toBeInTheDocument()
-    expect(
-      within(ownedDrawer).queryByRole("button", { name: "Got it" }),
-    ).not.toBeInTheDocument()
-
-    await user.keyboard("{Escape}")
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     )
-    expect(within(cardTitled("Games")).getByText("Halo 4")).toBeInTheDocument()
+    expect(
+      await within(cardTitled("Games")).findByText("Halo 4"),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     expect(
       within(cardTitled("Wanted games")).queryByText("Halo 4"),
     ).not.toBeInTheDocument()

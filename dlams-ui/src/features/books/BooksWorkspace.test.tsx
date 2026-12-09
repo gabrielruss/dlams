@@ -216,7 +216,7 @@ describe("book collection", () => {
     expect(within(drawer).getByText("Author is required")).toBeInTheDocument()
   })
 
-  it("returns to the view with the new values after saving an edit", async () => {
+  it("closes and lists the new values after saving an edit", async () => {
     let savedTitle = dune.title
     signIn([dune])
     server.use(
@@ -243,9 +243,10 @@ describe("book collection", () => {
     await user.clear(title)
     await user.keyboard("Dune Messiah{Enter}")
 
-    expect(
-      await within(drawer).findByRole("heading", { name: "Dune Messiah" }),
-    ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByText("Dune Messiah")).toBeInTheDocument()
     expect(savedTitle).toBe("Dune Messiah")
   })
 

@@ -68,7 +68,10 @@ function useGameDrawerContent({
       id === null
         ? gamesApi.create(collectionId, data)
         : gamesApi.update(collectionId, id, data),
-    onSuccess: () => invalidateVideoGameCollection(queryClient, collectionId),
+    onSuccess: () => {
+      onClose()
+      return invalidateVideoGameCollection(queryClient, collectionId)
+    },
   })
   const deleteMutation = useMutation({
     mutationFn: (gameId: number) => gamesApi.delete(collectionId, gameId),
@@ -118,7 +121,6 @@ function useGameDrawerContent({
     saveMutation.mutate(
       { id: shownGame?.id ?? null, data },
       {
-        onSuccess: leaveForm,
         onError: (error) =>
           setFieldErrorsFromApi(form, error, {
             console_label: "consoleLabel",

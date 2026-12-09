@@ -72,7 +72,10 @@ function useBookDrawerContent({
       id === null
         ? booksApi.create(collectionId, data)
         : booksApi.update(collectionId, id, data),
-    onSuccess: () => invalidateBookCollection(queryClient, collectionId),
+    onSuccess: () => {
+      onClose()
+      return invalidateBookCollection(queryClient, collectionId)
+    },
   })
   const deleteMutation = useMutation({
     mutationFn: (bookId: number) => booksApi.delete(collectionId, bookId),
@@ -120,7 +123,6 @@ function useBookDrawerContent({
     saveMutation.mutate(
       { id: shownBook?.id ?? null, data },
       {
-        onSuccess: leaveForm,
         onError: (error) =>
           setFieldErrorsFromApi(form, error, {
             finished_reading: "finishedReading",
