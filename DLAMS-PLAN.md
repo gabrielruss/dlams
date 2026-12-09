@@ -53,9 +53,11 @@ never appended to. History lives in git and `docs/decisions.md`.
   check, build. Step 5 done 2026-12-09: search results tag wanted items
   with a red "Wishlist" Badge (owner installed `badge`; `ListRow`
   takes an optional `badge`). The sidebar's access pill was removed
-  (item 21). 129 UI tests, lint, format
-  check, build. Not yet checked in a browser. Still to build: the
-  delete-confirm wishlist count.
+  (item 21). 129 UI tests, lint, format check, build. Step 6 done 2026-12-09: the
+  delete-collection confirm adds "N wishlist items" (wanted counts of
+  every type, summed). 130 UI tests, lint, format check, build. All of
+  layer 3 is built; still to do: a browser check, and the migration on
+  Postgres.
 - **After the wishlist:** tags (item 18).
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`
