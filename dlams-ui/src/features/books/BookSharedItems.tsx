@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import SharedListCard from "@/components/SharedListCard"
 import type { BookRecord } from "@/features/books/types"
 import useListSearch from "@/hooks/useListSearch"
+import { itemsWithStatus } from "@/lib/itemStatus"
 import BookList from "./BookList"
 import { bookSearchable } from "./bookSearchable"
 
@@ -15,23 +16,25 @@ interface BookSharedItemsProps {
 function BookSharedItems({ books, query, renderSearch }: BookSharedItemsProps) {
   const shownBooks = useListSearch(books, bookSearchable, query)
   const searching = query.trim() !== ""
+  const hasWantedBooks = itemsWithStatus(books, "wanted").length > 0
 
   return (
     <>
       {renderSearch(shownBooks.length, books.length)}
-      <Card>
-        <CardHeader>
-          <CardTitle role="heading" aria-level={2} className="text-xl">
-            Books
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+      {hasWantedBooks && (
+        <SharedListCard title="Wanted books">
           <BookList
-            books={shownBooks}
+            books={itemsWithStatus(shownBooks, "wanted")}
             emptyMessage={searching ? "No books match." : undefined}
           />
-        </CardContent>
-      </Card>
+        </SharedListCard>
+      )}
+      <SharedListCard title="Books">
+        <BookList
+          books={itemsWithStatus(shownBooks, "owned")}
+          emptyMessage={searching ? "No books match." : undefined}
+        />
+      </SharedListCard>
     </>
   )
 }

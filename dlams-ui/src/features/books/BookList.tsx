@@ -8,6 +8,16 @@ interface BookListProps {
   onSelect?: (book: BookRecord) => void
 }
 
+function bookRowDetails(book: BookRecord) {
+  const details = [book.author]
+  if (book.edition) details.push(book.edition)
+  if (book.format) details.push(book.format)
+  if (book.finished_reading) {
+    details.push(`Finished ${isoDateToMonthDayYear(book.finished_reading)}`)
+  }
+  return details.join(" · ")
+}
+
 function BookList({ books, emptyMessage, onSelect }: BookListProps) {
   if (books.length === 0) {
     return (
@@ -25,11 +35,7 @@ function BookList({ books, emptyMessage, onSelect }: BookListProps) {
             title={book.title}
             onSelect={onSelect ? () => onSelect(book) : undefined}
           >
-            {book.author}
-            {book.edition ? ` · ${book.edition}` : ""} · {book.format}
-            {book.finished_reading
-              ? ` · Finished ${isoDateToMonthDayYear(book.finished_reading)}`
-              : ""}
+            {bookRowDetails(book)}
           </ListRow>
         </li>
       ))}

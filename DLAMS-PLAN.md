@@ -41,9 +41,13 @@ never appended to. History lives in git and `docs/decisions.md`.
   button (in `ItemActions`, wanted items only) opens the form with every
   field, titled "Add game to collection"; saving makes the item owned,
   and the owned card's drawer then shows it (same `?item=` link). 121 UI
-  tests, lint, format check, build. Not yet checked in a browser. Still
-  to build: the share page's Wishlist section (wanted items are mixed into
-  its lists until then), books, the search badge, and the delete-confirm
+  tests, lint, format check, build. Step 3 done 2026-12-09: share page
+  shows "Wanted consoles"/"Wanted games" (and "Wanted books") cards above
+  the owned cards, only when the collection has wanted items
+  (`SharedListCard`); book rows skip a missing format (`bookRowDetails`).
+  124 UI tests, lint, format check, build. Not yet checked in a browser.
+  Still to build: books' wanted cards, Add and "Got it" on the
+  collection page, the search badge, and the delete-confirm
   wishlist count.
 - **After the wishlist:** tags (item 18).
 - **New convention (2026-12-04):** a control whose behavior is not tied to
@@ -395,8 +399,8 @@ The working order is in "Where we left off".
       (optional).
     - "Got it" makes the item owned in the same collection and asks for
       the missing fields; the item keeps its id.
-    - Left out of collection counts; shown on share pages in a Wishlist
-      section; in search with a Wishlist badge.
+    - Left out of collection counts; shown on share pages in wanted
+      cards above the owned ones; in search with a Wishlist badge.
     - Each item type gets its own wanted card ("Wanted games") above its
       owned card, and the wanted cards come first on phones (changed from
       one Wishlist card, 2026-12-09).

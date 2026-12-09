@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import SharedListCard from "@/components/SharedListCard"
 import type { ConsoleRecord, GameRecord } from "@/features/video-games/types"
 import useListSearch from "@/hooks/useListSearch"
+import { itemsWithStatus } from "@/lib/itemStatus"
 import ConsoleList from "./ConsoleList"
 import GameList from "./GameList"
 import { consoleSearchable, gameSearchable } from "./videoGameOptions"
@@ -23,6 +24,9 @@ function VideoGameSharedItems({
   const shownConsoles = useListSearch(consoles, consoleSearchable, query)
   const shownGames = useListSearch(games, gameSearchable, query)
   const searching = query.trim() !== ""
+  const hasWantedItems =
+    itemsWithStatus(consoles, "wanted").length > 0 ||
+    itemsWithStatus(games, "wanted").length > 0
 
   return (
     <>
@@ -31,32 +35,38 @@ function VideoGameSharedItems({
         consoles.length + games.length,
       )}
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle role="heading" aria-level={2} className="text-xl">
-              Consoles
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ConsoleList
-              consoles={shownConsoles}
-              emptyMessage={searching ? "No consoles match." : undefined}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle role="heading" aria-level={2} className="text-xl">
-              Games
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <GameList
-              games={shownGames}
-              emptyMessage={searching ? "No games match." : undefined}
-            />
-          </CardContent>
-        </Card>
+        {hasWantedItems && (
+          <>
+            <SharedListCard title="Wanted consoles">
+              <ConsoleList
+                consoles={itemsWithStatus(shownConsoles, "wanted")}
+                emptyMessage={
+                  searching ? "No consoles match." : "No wanted consoles."
+                }
+              />
+            </SharedListCard>
+            <SharedListCard title="Wanted games">
+              <GameList
+                games={itemsWithStatus(shownGames, "wanted")}
+                emptyMessage={
+                  searching ? "No games match." : "No wanted games."
+                }
+              />
+            </SharedListCard>
+          </>
+        )}
+        <SharedListCard title="Consoles">
+          <ConsoleList
+            consoles={itemsWithStatus(shownConsoles, "owned")}
+            emptyMessage={searching ? "No consoles match." : undefined}
+          />
+        </SharedListCard>
+        <SharedListCard title="Games">
+          <GameList
+            games={itemsWithStatus(shownGames, "owned")}
+            emptyMessage={searching ? "No games match." : undefined}
+          />
+        </SharedListCard>
       </div>
     </>
   )

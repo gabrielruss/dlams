@@ -334,13 +334,14 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   link still works. It never moves the item to another collection
   (moving stays plan item 13).
 - Wanted items are left out of collection counts but shown on share
-  pages, in their own Wishlist section: sharing a wishlist is a main use.
+  pages, in their own wanted cards above the owned ones (only when
+  something is wanted): sharing a wishlist is a main use.
   They appear in search with a Wishlist badge. In a collection, each
   item type has its own wanted card ("Wanted games") above its owned
   card, and the wanted cards come first on phones. One Wishlist card
   holding every type was tried first and took too much room
-  (2026-12-09). A wanted card's Add button opens the type's existing Add drawer showing only the
-  wanted fields, rather than a Wanted / Owned choice in every Add drawer.
+  (2026-12-09). A wanted card's Add button opens the type's existing
+  Add drawer showing only the wanted fields, rather than a Wanted / Owned choice in every Add drawer.
 - Reason: a status column keeps one row per item, so "Got it" is an
   update, not a copy and delete, and a later status is one more value.
   Chosen over a true/false `wanted` column (no room for a third state) and
