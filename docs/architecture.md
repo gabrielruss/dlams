@@ -338,7 +338,7 @@ AT MY STUFF" logo (`components/BrandLogo.tsx`): behind the card on wide screens
 and above it on phones. Both fitted components share the
 `hooks/useFitOnResize.ts` hook; the
 app font is Fira Code and the brand color `red` is a theme token in
-`index.css` (it marks the selected collection and the logo D). The access badge on each sidebar row is a black pill with white text.
+`index.css` (it marks the selected collection and the logo D). Search marks wishlist items with a red "Wishlist" `Badge`.
 Styling is Tailwind with shadcn/ui; the owner's styling pass is complete, so
 styling changes need approval (see the conventions file for the rule).
 

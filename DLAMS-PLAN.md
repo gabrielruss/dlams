@@ -51,8 +51,9 @@ never appended to. History lives in git and `docs/decisions.md`.
   book's Format offers "Any format" (form-only `bookFormOptions` in
   `books/schemas.ts`), which saves no format. 128 UI tests, lint, format
   check, build. Step 5 done 2026-12-09: search results tag wanted items
-  with a secondary "Wishlist" Badge (owner installed `badge`;
-  `ListRow` takes an optional `badge`). 129 UI tests, lint, format
+  with a red "Wishlist" Badge (owner installed `badge`; `ListRow`
+  takes an optional `badge`). The sidebar's access pill was removed
+  (item 21). 129 UI tests, lint, format
   check, build. Not yet checked in a browser. Still to build: the
   delete-confirm wishlist count.
 - **After the wishlist:** tags (item 18).
@@ -413,6 +414,16 @@ The working order is in "Where we left off".
     - Adding a wanted item starts from the Add button in its wanted
       card, which opens the type's existing Add drawer showing only
       the wanted fields.
+
+21. **Sidebar access badges** (owner, 2026-12-09; after a screen for
+    sharing a collection with another user). The sidebar showed each
+    collection's access ("owner", "view-only") in a pill; it was removed
+    on 2026-12-09 because every collection is "owner" until users can
+    share with each other from the app (today a grant can only be made
+    through the API, and the sidebar already lists collections shared
+    with you). Once that screen exists, add the access back as a
+    `<Badge>` beside the collection name in `CollectionNavigation.tsx`,
+    a different color from search's red "Wishlist" badge.
 
 ## Known issues
 

@@ -68,7 +68,7 @@ function SearchResults() {
                 title={item.title}
                 badge={
                   item.status === "wanted" && (
-                    <Badge variant="secondary">Wishlist</Badge>
+                    <Badge className="bg-red text-white">Wishlist</Badge>
                   )
                 }
                 onSelect={() => openItem(item)}
