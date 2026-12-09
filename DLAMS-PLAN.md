@@ -45,10 +45,13 @@ never appended to. History lives in git and `docs/decisions.md`.
   shows "Wanted consoles"/"Wanted games" (and "Wanted books") cards above
   the owned cards, only when the collection has wanted items
   (`SharedListCard`); book rows skip a missing format (`bookRowDetails`).
-  124 UI tests, lint, format check, build. Not yet checked in a browser.
-  Still to build: books' wanted cards, Add and "Got it" on the
-  collection page, the search badge, and the delete-confirm
-  wishlist count.
+  124 UI tests, lint, format check, build. Step 4 done 2026-12-09:
+  books get the same "Wanted books" card, Add, and "Got it"
+  (`BookManager` takes a `status`; `BookDrawer` extracted); a wanted
+  book's Format offers "Any format" (form-only `bookFormOptions` in
+  `books/schemas.ts`), which saves no format. 128 UI tests, lint, format
+  check, build. Not yet checked in a browser. Still to build: the search
+  badge and the delete-confirm wishlist count.
 - **After the wishlist:** tags (item 18).
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`

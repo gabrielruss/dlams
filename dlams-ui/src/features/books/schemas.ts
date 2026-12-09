@@ -3,6 +3,9 @@ import * as z from "zod"
 import { bookFormats } from "@/features/books/types"
 import { isAfterToday } from "@/lib/dates"
 
+export const anyBookFormat = "Any format"
+export const bookFormOptions = [anyBookFormat, ...bookFormats] as const
+
 export const bookFormSchema = z.object({
   title: z
     .string()
@@ -18,7 +21,7 @@ export const bookFormSchema = z.object({
     .string()
     .trim()
     .max(100, "Edition must be 100 characters or fewer"),
-  format: z.enum(bookFormats),
+  format: z.enum(bookFormOptions),
   finishedReading: z
     .string()
     .refine(

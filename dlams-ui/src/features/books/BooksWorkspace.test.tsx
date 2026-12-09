@@ -287,3 +287,142 @@ describe("book collection", () => {
     await expectNoViolations(document.body)
   })
 })
+
+describe("the book wishlist", () => {
+  const wantedBook = {
+    id: 3,
+    title: "Dune Messiah",
+    status: "wanted",
+    author_id: 1,
+    author: "Frank Herbert",
+    edition: null,
+    format: null,
+    finished_reading: null,
+  }
+
+  function cardTitled(title: string) {
+    const card = screen
+      .getByRole("heading", { name: title, level: 2 })
+      .closest<HTMLElement>('[data-slot="card"]')
+    if (!card) throw new Error(`No card titled ${title}`)
+    return card
+  }
+
+  it("lists wanted books in their own card", async () => {
+    signIn([dune, wantedBook])
+
+    renderApp("/")
+    await screen.findByText("Dune Messiah")
+
+    expect(
+      within(cardTitled("Wanted books")).queryByText("Dune"),
+    ).not.toBeInTheDocument()
+    expect(
+      within(cardTitled("Books")).queryByText("Dune Messiah"),
+    ).not.toBeInTheDocument()
+  })
+
+  it("adds a wanted book with any format", async () => {
+    signIn([])
+    let savedBody: unknown = null
+    server.use(
+      http.post(`${api}/collections/1/books`, async ({ request }) => {
+        savedBody = await request.json()
+        return HttpResponse.json(wantedBook)
+      }),
+    )
+
+    const { user } = renderApp("/")
+    await user.click(
+      await screen.findByRole("button", { name: "Add wanted book" }),
+    )
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("heading", { name: "Add book to wishlist" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByLabelText("Format")).toHaveTextContent(
+      "Any format",
+    )
+    expect(
+      within(drawer).queryByText("Finished reading"),
+    ).not.toBeInTheDocument()
+    await expectNoViolations(document.body)
+
+    within(drawer).getByLabelText("Title").focus()
+    await user.keyboard("Dune Messiah")
+    within(drawer).getByLabelText("Author").focus()
+    await user.keyboard("Frank")
+    await user.click(
+      await screen.findByRole("option", {
+        name: "Frank Herbert",
+        hidden: true,
+      }),
+    )
+    within(drawer).getByRole("button", { name: "Save book" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(savedBody).toEqual({
+        status: "wanted",
+        title: "Dune Messiah",
+        author: "Frank Herbert",
+        edition: null,
+        format: null,
+        finished_reading: null,
+      }),
+    )
+  })
+
+  it("moves a wanted book into the collection with Got it", async () => {
+    signIn([wantedBook])
+    let savedBody: unknown = null
+    server.use(
+      http.put(`${api}/collections/1/books/3`, async ({ request }) => {
+        savedBody = await request.json()
+        return HttpResponse.json({
+          ...wantedBook,
+          status: "owned",
+          format: "Paperback",
+        })
+      }),
+    )
+
+    const { user } = renderApp("/?collection=1&item=book-3")
+    const drawer = await screen.findByRole("dialog")
+    within(drawer).getByRole("button", { name: "Got it" }).focus()
+    await user.keyboard("{Enter}")
+
+    expect(
+      within(drawer).getByRole("heading", { name: "Add book to collection" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByLabelText("Format")).toHaveTextContent(
+      "Paperback",
+    )
+    expect(within(drawer).getByText("Finished reading")).toBeInTheDocument()
+    within(drawer).getByRole("button", { name: "Save book" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(savedBody).toEqual({
+        status: "owned",
+        title: "Dune Messiah",
+        author: "Frank Herbert",
+        edition: null,
+        format: "Paperback",
+        finished_reading: null,
+      }),
+    )
+  })
+
+  it("shows a wanted book's drawer without finished reading", async () => {
+    signIn([wantedBook])
+
+    renderApp("/?collection=1&item=book-3")
+    const drawer = await screen.findByRole("dialog")
+
+    expect(within(drawer).getByText("Format")).toBeInTheDocument()
+    expect(
+      within(drawer).queryByText("Finished reading"),
+    ).not.toBeInTheDocument()
+  })
+})

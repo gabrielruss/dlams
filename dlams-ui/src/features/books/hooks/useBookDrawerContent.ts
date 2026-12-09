@@ -4,14 +4,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 
 import { booksApi } from "@/features/books/api/books"
-import { bookFormSchema, type BookFormValues } from "@/features/books/schemas"
+import {
+  anyBookFormat,
+  bookFormSchema,
+  type BookFormValues,
+} from "@/features/books/schemas"
 import type { BookCreate, BookRecord } from "@/features/books/types"
+import type { ItemStatus } from "@/types/items"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
 import { invalidateBookCollection } from "../invalidateBookCollection"
 
 interface UseBookDrawerContentOptions {
   collectionId: number
   openedBook: BookRecord | undefined
+  addedBookStatus: ItemStatus
   onClose: () => void
 }
 
@@ -23,27 +29,42 @@ const emptyBookFormValues: BookFormValues = {
   finishedReading: "",
 }
 
-const bookFormValues = (book: BookRecord): BookFormValues => ({
+const emptyWantedBookFormValues: BookFormValues = {
+  ...emptyBookFormValues,
+  format: anyBookFormat,
+}
+
+const bookFormValues = (
+  book: BookRecord,
+  isWanted: boolean,
+): BookFormValues => ({
   title: book.title,
   author: book.author,
   edition: book.edition ?? "",
-  format: book.format ?? emptyBookFormValues.format,
+  format:
+    book.format ?? (isWanted ? anyBookFormat : emptyBookFormValues.format),
   finishedReading: book.finished_reading ?? "",
 })
 
 function useBookDrawerContent({
   collectionId,
   openedBook,
+  addedBookStatus,
   onClose,
 }: UseBookDrawerContentOptions) {
   const queryClient = useQueryClient()
   const [shownBook, setShownBook] = useState(openedBook)
   if (openedBook && openedBook !== shownBook) setShownBook(openedBook)
 
+  const [isMarkingOwned, setIsMarkingOwned] = useState(false)
+  const status = isMarkingOwned
+    ? "owned"
+    : (shownBook?.status ?? addedBookStatus)
+  const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<BookFormValues>({
     resolver: zodResolver(bookFormSchema),
-    defaultValues: emptyBookFormValues,
+    defaultValues: isWanted ? emptyWantedBookFormValues : emptyBookFormValues,
   })
 
   const saveMutation = useMutation({
@@ -63,11 +84,18 @@ function useBookDrawerContent({
     deleteMutation.reset()
   }
 
-  const startEditing = () => {
+  const openForm = (asWanted: boolean) => {
     if (shownBook === undefined) return
-    form.reset(bookFormValues(shownBook))
+    form.reset(bookFormValues(shownBook, asWanted))
     clearErrors()
     setIsEditing(true)
+  }
+
+  const startEditing = () => openForm(isWanted)
+
+  const startMarkingOwned = () => {
+    openForm(false)
+    setIsMarkingOwned(true)
   }
 
   const leaveForm = () => {
@@ -77,16 +105,17 @@ function useBookDrawerContent({
     }
     clearErrors()
     setIsEditing(false)
+    setIsMarkingOwned(false)
   }
 
   const saveBook = (values: BookFormValues) => {
     const data: BookCreate = {
-      status: shownBook?.status ?? "owned",
+      status,
       title: values.title,
       author: values.author,
       edition: values.edition || null,
-      format: values.format,
-      finished_reading: values.finishedReading || null,
+      format: values.format === anyBookFormat ? null : values.format,
+      finished_reading: isWanted ? null : values.finishedReading || null,
     }
     saveMutation.mutate(
       { id: shownBook?.id ?? null, data },
@@ -110,12 +139,15 @@ function useBookDrawerContent({
   return {
     form,
     shownBook,
+    isWanted,
+    isMarkingOwned,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,
     isDeleting: deleteMutation.isPending,
     isSaving: saveMutation.isPending,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveBook,
     deleteBook,

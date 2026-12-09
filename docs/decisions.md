@@ -327,7 +327,8 @@ seven-day sandboxes. Build steps are item 8 in `DLAMS-PLAN.md`.
   `'owned'`.
 - A wanted item has only the fields the owner knows before buying it:
   console label and optional edition (console); name and console label
-  (game); title, author, and optional edition and format (book).
+  (game); title, author, and optional edition and format (book). A
+  wanted book's Format offers "Any format", which saves no format.
   Condition, last played, completed, and finished reading are left out.
 - "Got it" changes the status to `'owned'` in the same collection and
   asks for the missing fields. The item keeps its id, so its `?item=`

@@ -10,11 +10,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import type { BookFormValues } from "@/features/books/schemas"
+import { bookFormOptions, type BookFormValues } from "@/features/books/schemas"
 import { bookFormats } from "@/features/books/types"
 
 interface BookFormProps {
   form: UseFormReturn<BookFormValues>
+  isWanted: boolean
   authorOptions: string[]
   isSaving: boolean
   focusTitleOnMount: boolean
@@ -26,6 +27,7 @@ interface BookFormProps {
 
 function BookForm({
   form,
+  isWanted,
   authorOptions,
   isSaving,
   focusTitleOnMount,
@@ -106,7 +108,7 @@ function BookForm({
               <OptionSelect
                 id="book-format"
                 name={field.name}
-                options={bookFormats}
+                options={isWanted ? bookFormOptions : bookFormats}
                 value={field.value}
                 onChange={field.onChange}
                 invalid={fieldState.invalid}
@@ -115,25 +117,29 @@ function BookForm({
             </Field>
           )}
         />
-        <Controller
-          control={form.control}
-          name="finishedReading"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel id="book-finished-reading-label">
-                Finished reading
-              </FieldLabel>
-              <PastDatePicker
-                id="book-finished-reading"
-                labelId="book-finished-reading-label"
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        {!isWanted && (
+          <Controller
+            control={form.control}
+            name="finishedReading"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel id="book-finished-reading-label">
+                  Finished reading
+                </FieldLabel>
+                <PastDatePicker
+                  id="book-finished-reading"
+                  labelId="book-finished-reading-label"
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
         {formError && (
           <Alert variant="destructive">
             <AlertDescription>{formError}</AlertDescription>
