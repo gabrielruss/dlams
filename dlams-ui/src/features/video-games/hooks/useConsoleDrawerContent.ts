@@ -9,12 +9,14 @@ import {
   type ConsoleFormValues,
 } from "@/features/video-games/schemas"
 import type { ConsoleCreate, ConsoleRecord } from "@/features/video-games/types"
+import type { ItemStatus } from "@/types/items"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
 import { invalidateVideoGameCollection } from "../invalidateVideoGameCollection"
 
 interface UseConsoleDrawerContentOptions {
   collectionId: number
   openedConsole: ConsoleRecord | undefined
+  addedConsoleStatus: ItemStatus
   onClose: () => void
 }
 
@@ -35,6 +37,7 @@ const consoleFormValues = (
 function useConsoleDrawerContent({
   collectionId,
   openedConsole,
+  addedConsoleStatus,
   onClose,
 }: UseConsoleDrawerContentOptions) {
   const queryClient = useQueryClient()
@@ -42,6 +45,8 @@ function useConsoleDrawerContent({
   if (openedConsole && openedConsole !== shownConsole)
     setShownConsole(openedConsole)
 
+  const status = shownConsole?.status ?? addedConsoleStatus
+  const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<ConsoleFormValues>({
     resolver: zodResolver(consoleFormSchema),
@@ -84,10 +89,10 @@ function useConsoleDrawerContent({
 
   const saveConsole = (values: ConsoleFormValues) => {
     const data: ConsoleCreate = {
-      status: shownConsole?.status ?? "owned",
+      status,
       label: values.label,
       edition: values.edition || null,
-      condition: values.condition,
+      condition: isWanted ? null : values.condition,
     }
     saveMutation.mutate(
       { id: shownConsole?.id ?? null, data },
@@ -110,6 +115,7 @@ function useConsoleDrawerContent({
   return {
     form,
     shownConsole,
+    isWanted,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,

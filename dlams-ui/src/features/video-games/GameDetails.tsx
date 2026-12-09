@@ -7,10 +7,13 @@ interface GameDetailsProps {
 }
 
 function GameDetails({ game }: GameDetailsProps) {
+  const consoleRow = { label: "Console", value: game.console_label }
+  if (game.status === "wanted") return <ItemDetailRows rows={[consoleRow]} />
+
   return (
     <ItemDetailRows
       rows={[
-        { label: "Console", value: game.console_label },
+        consoleRow,
         { label: "Condition", value: game.condition },
         {
           label: "Last played",

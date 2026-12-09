@@ -1,6 +1,7 @@
 import CollectionNotices from "@/components/CollectionNotices"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import type { Collection } from "@/types/collections"
+import { itemsWithStatus } from "@/lib/itemStatus"
 import { canWriteCollection } from "@/lib/permissions"
 import ConsoleManager from "./ConsoleManager"
 import GameManager from "./GameManager"
@@ -29,12 +30,26 @@ function VideoGamesWorkspace({ collection }: VideoGamesWorkspaceProps) {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <ConsoleManager
           collectionId={collection.id}
-          consoles={consoles}
+          consoles={itemsWithStatus(consoles, "wanted")}
+          status="wanted"
           canWrite={canWrite}
         />
         <GameManager
           collectionId={collection.id}
-          games={games}
+          games={itemsWithStatus(games, "wanted")}
+          status="wanted"
+          canWrite={canWrite}
+        />
+        <ConsoleManager
+          collectionId={collection.id}
+          consoles={itemsWithStatus(consoles, "owned")}
+          status="owned"
+          canWrite={canWrite}
+        />
+        <GameManager
+          collectionId={collection.id}
+          games={itemsWithStatus(games, "owned")}
+          status="owned"
           canWrite={canWrite}
         />
       </div>

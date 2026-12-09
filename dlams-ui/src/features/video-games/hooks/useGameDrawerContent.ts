@@ -9,12 +9,14 @@ import {
   type GameFormValues,
 } from "@/features/video-games/schemas"
 import type { GameCreate, GameRecord } from "@/features/video-games/types"
+import type { ItemStatus } from "@/types/items"
 import { setFieldErrorsFromApi } from "@/lib/formErrors"
 import { invalidateVideoGameCollection } from "../invalidateVideoGameCollection"
 
 interface UseGameDrawerContentOptions {
   collectionId: number
   openedGame: GameRecord | undefined
+  addedGameStatus: ItemStatus
   onClose: () => void
 }
 
@@ -23,6 +25,12 @@ const emptyGameFormValues: GameFormValues = {
   condition: "Loose",
   consoleLabel: "",
   lastPlayed: "",
+  completed: false,
+}
+
+const wantedGameFields = {
+  condition: null,
+  last_played: null,
   completed: false,
 }
 
@@ -37,12 +45,15 @@ const gameFormValues = (game: GameRecord): GameFormValues => ({
 function useGameDrawerContent({
   collectionId,
   openedGame,
+  addedGameStatus,
   onClose,
 }: UseGameDrawerContentOptions) {
   const queryClient = useQueryClient()
   const [shownGame, setShownGame] = useState(openedGame)
   if (openedGame && openedGame !== shownGame) setShownGame(openedGame)
 
+  const status = shownGame?.status ?? addedGameStatus
+  const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<GameFormValues>({
     resolver: zodResolver(gameFormSchema),
@@ -84,12 +95,16 @@ function useGameDrawerContent({
 
   const saveGame = (values: GameFormValues) => {
     const data: GameCreate = {
-      status: shownGame?.status ?? "owned",
+      status,
       name: values.name,
-      condition: values.condition,
       console_label: values.consoleLabel,
-      last_played: values.lastPlayed || null,
-      completed: values.completed,
+      ...(isWanted
+        ? wantedGameFields
+        : {
+            condition: values.condition,
+            last_played: values.lastPlayed || null,
+            completed: values.completed,
+          }),
     }
     saveMutation.mutate(
       { id: shownGame?.id ?? null, data },
@@ -113,6 +128,7 @@ function useGameDrawerContent({
   return {
     form,
     shownGame,
+    isWanted,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,

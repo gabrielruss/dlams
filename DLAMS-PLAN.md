@@ -31,8 +31,16 @@ never appended to. History lives in git and `docs/decisions.md`.
   2026-12-07. Updates must send `status`; creates default to owned
   (owner, 2026-12-07). Checked 2026-12-07: 138 backend tests, Ruff, 110
   UI tests, lint, format check, build. The migration has not been run on
-  Postgres yet. Next: layer 3, the visible UI (Wishlist section, wanted
-  Add drawers, "Got it", search badge, delete-confirm wishlist count).
+  Postgres yet. Layer 3 (visible UI), step 1 done 2026-12-07: video
+  games' "Wanted consoles" and "Wanted games" cards above Consoles and
+  Games (`ConsoleManager` and `GameManager` take a `status`; changed from
+  one Wishlist card, which was too big, 2026-12-09), owned lists
+  filtered, wanted Add drawers (`GameDrawer`, `ConsoleDrawer`
+  extracted), wanted view shows only wanted fields; 118 UI tests, lint,
+  format check, build. Not yet checked in a browser. Still to build:
+  "Got it", the share page's Wishlist section (wanted items are mixed into
+  its lists until then), books, the search badge, and the delete-confirm
+  wishlist count.
 - **After the wishlist:** tags (item 18).
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`
@@ -385,10 +393,11 @@ The working order is in "Where we left off".
       the missing fields; the item keeps its id.
     - Left out of collection counts; shown on share pages in a Wishlist
       section; in search with a Wishlist badge.
-    - The Wishlist section comes first on phones and above the other
-      sections on wider screens.
-    - Adding a wanted item starts from an Add button in the Wishlist
-      section, which opens the type's existing Add drawer showing only
+    - Each item type gets its own wanted card ("Wanted games") above its
+      owned card, and the wanted cards come first on phones (changed from
+      one Wishlist card, 2026-12-09).
+    - Adding a wanted item starts from the Add button in its wanted
+      card, which opens the type's existing Add drawer showing only
       the wanted fields.
 
 ## Known issues

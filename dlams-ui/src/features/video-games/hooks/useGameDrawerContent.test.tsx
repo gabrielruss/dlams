@@ -31,7 +31,12 @@ function renderDrawerContent() {
   const onClose = vi.fn()
   const rendered = renderHook(
     ({ openedGame }: { openedGame: GameRecord | undefined }) =>
-      useGameDrawerContent({ collectionId: 1, openedGame, onClose }),
+      useGameDrawerContent({
+        collectionId: 1,
+        openedGame,
+        addedGameStatus: "owned",
+        onClose,
+      }),
     { wrapper, initialProps: { openedGame: game as GameRecord | undefined } },
   )
   return { ...rendered, onClose }

@@ -16,6 +16,7 @@ import { videoGameConditions } from "@/features/video-games/types"
 
 interface GameFormProps {
   form: UseFormReturn<GameFormValues>
+  isWanted: boolean
   consoleLabelOptions: string[]
   isSaving: boolean
   focusNameOnMount: boolean
@@ -27,6 +28,7 @@ interface GameFormProps {
 
 function GameForm({
   form,
+  isWanted,
   consoleLabelOptions,
   isSaving,
   focusNameOnMount,
@@ -82,59 +84,72 @@ function GameForm({
             </Field>
           )}
         />
-        <Controller
-          control={form.control}
-          name="condition"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="game-condition">Condition</FieldLabel>
-              <OptionSelect
-                id="game-condition"
-                name={field.name}
-                options={videoGameConditions}
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="lastPlayed"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel id="game-last-played-label">Last played</FieldLabel>
-              <PastDatePicker
-                id="game-last-played"
-                labelId="game-last-played-label"
-                value={field.value}
-                onChange={field.onChange}
-                invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          control={form.control}
-          name="completed"
-          render={({ field, fieldState }) => (
-            <Field orientation="horizontal" data-invalid={fieldState.invalid}>
-              <Checkbox
-                id="game-completed"
-                name={field.name}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                aria-invalid={fieldState.invalid}
-              />
-              <FieldLabel htmlFor="game-completed" className="font-normal">
-                Completed
-              </FieldLabel>
-            </Field>
-          )}
-        />
+        {!isWanted && (
+          <>
+            <Controller
+              control={form.control}
+              name="condition"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="game-condition">Condition</FieldLabel>
+                  <OptionSelect
+                    id="game-condition"
+                    name={field.name}
+                    options={videoGameConditions}
+                    value={field.value}
+                    onChange={field.onChange}
+                    invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="lastPlayed"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel id="game-last-played-label">
+                    Last played
+                  </FieldLabel>
+                  <PastDatePicker
+                    id="game-last-played"
+                    labelId="game-last-played-label"
+                    value={field.value}
+                    onChange={field.onChange}
+                    invalid={fieldState.invalid}
+                  />
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="completed"
+              render={({ field, fieldState }) => (
+                <Field
+                  orientation="horizontal"
+                  data-invalid={fieldState.invalid}
+                >
+                  <Checkbox
+                    id="game-completed"
+                    name={field.name}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldLabel htmlFor="game-completed" className="font-normal">
+                    Completed
+                  </FieldLabel>
+                </Field>
+              )}
+            />
+          </>
+        )}
         {formError && (
           <Alert variant="destructive">
             <AlertDescription>{formError}</AlertDescription>

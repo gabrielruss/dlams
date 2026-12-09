@@ -704,3 +704,211 @@ describe("video game collection access", () => {
     },
   )
 })
+
+describe("the video game wishlist", () => {
+  const wantedGame = {
+    id: 2,
+    name: "Halo 4",
+    condition: null,
+    status: "wanted",
+    console_label_id: 1,
+    console_label: "Xbox 360",
+    last_played: null,
+    completed: false,
+  }
+
+  function cardTitled(title: string) {
+    const card = screen
+      .getByRole("heading", { name: title, level: 2 })
+      .closest<HTMLElement>('[data-slot="card"]')
+    if (!card) throw new Error(`No card titled ${title}`)
+    return card
+  }
+
+  it("lists wanted games in their own card and not with the owned games", async () => {
+    signInWithCollection("owner")
+    server.use(
+      http.get(`${api}/collections/1/games`, () =>
+        HttpResponse.json({
+          games: [
+            {
+              id: 1,
+              name: "Halo 3",
+              condition: "CIB",
+              status: "owned",
+              console_label_id: 1,
+              console_label: "Xbox 360",
+              last_played: null,
+              completed: false,
+            },
+            wantedGame,
+          ],
+        }),
+      ),
+    )
+
+    renderApp("/")
+    await screen.findByText("Halo 4")
+
+    const wantedGames = cardTitled("Wanted games")
+    const games = cardTitled("Games")
+    expect(within(wantedGames).getByText("Halo 4")).toBeInTheDocument()
+    expect(within(wantedGames).queryByText("Halo 3")).not.toBeInTheDocument()
+    expect(within(games).getByText("Halo 3")).toBeInTheDocument()
+    expect(within(games).queryByText("Halo 4")).not.toBeInTheDocument()
+  })
+
+  it("says when nothing is wanted", async () => {
+    signInWithCollection("owner")
+
+    renderApp("/")
+    await screen.findByText("Halo 3")
+
+    expect(
+      within(cardTitled("Wanted games")).getByText("No wanted games yet."),
+    ).toBeInTheDocument()
+    expect(
+      within(cardTitled("Wanted consoles")).getByText(
+        "No wanted consoles yet.",
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it("adds a wanted game with only the wanted fields", async () => {
+    signInWithCollection("owner")
+    let savedBody: unknown = null
+    server.use(
+      http.post(`${api}/collections/1/games`, async ({ request }) => {
+        savedBody = await request.json()
+        return HttpResponse.json({ ...wantedGame, id: 3, name: "Shenmue" })
+      }),
+    )
+
+    const { user } = renderApp("/")
+    await user.click(
+      await screen.findByRole("button", { name: "Add wanted game" }),
+    )
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("heading", { name: "Add game to wishlist" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).queryByLabelText("Condition")).not.toBeInTheDocument()
+    expect(
+      within(drawer).queryByRole("checkbox", { name: "Completed" }),
+    ).not.toBeInTheDocument()
+
+    within(drawer).getByLabelText("Game name").focus()
+    await user.keyboard("Shenmue")
+    within(drawer).getByLabelText("Console").focus()
+    await user.keyboard("Dreamcast")
+    await user.click(
+      await screen.findByRole("option", {
+        name: 'Add "Dreamcast"',
+        hidden: true,
+      }),
+    )
+    within(drawer).getByRole("button", { name: "Save game" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(savedBody).toEqual({
+        status: "wanted",
+        name: "Shenmue",
+        condition: null,
+        console_label: "Dreamcast",
+        last_played: null,
+        completed: false,
+      }),
+    )
+  })
+
+  it("adds a wanted console without a condition", async () => {
+    signInWithCollection("owner")
+    let savedBody: unknown = null
+    server.use(
+      http.post(`${api}/collections/1/consoles`, async ({ request }) => {
+        savedBody = await request.json()
+        return HttpResponse.json({})
+      }),
+    )
+
+    const { user } = renderApp("/")
+    await user.click(
+      await screen.findByRole("button", { name: "Add wanted console" }),
+    )
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("heading", { name: "Add console to wishlist" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).queryByLabelText("Condition")).not.toBeInTheDocument()
+
+    within(drawer).getByLabelText("Console label").focus()
+    await user.keyboard("Dreamcast")
+    await user.click(
+      await screen.findByRole("option", {
+        name: 'Add "Dreamcast"',
+        hidden: true,
+      }),
+    )
+    within(drawer).getByRole("button", { name: "Save console" }).focus()
+    await user.keyboard("{Enter}")
+
+    await waitFor(() =>
+      expect(savedBody).toEqual({
+        status: "wanted",
+        label: "Dreamcast",
+        edition: null,
+        condition: null,
+      }),
+    )
+  })
+
+  it("shows a wanted game's drawer with only its console", async () => {
+    signInWithCollection("owner")
+    server.use(
+      http.get(`${api}/collections/1/games`, () =>
+        HttpResponse.json({ games: [wantedGame] }),
+      ),
+    )
+
+    renderApp("/?collection=1&item=game-2")
+    const drawer = await screen.findByRole("dialog")
+
+    expect(
+      within(drawer).getByRole("heading", { name: "Halo 4" }),
+    ).toBeInTheDocument()
+    expect(within(drawer).getByText("Console")).toBeInTheDocument()
+    expect(within(drawer).queryByText("Condition")).not.toBeInTheDocument()
+    expect(within(drawer).queryByText("Completed")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("dialog")).toHaveLength(1)
+  })
+
+  it("shows the wishlist to read without Add buttons", async () => {
+    signInWithCollection("view-only")
+    server.use(
+      http.get(`${api}/collections/1/games`, () =>
+        HttpResponse.json({ games: [wantedGame] }),
+      ),
+    )
+
+    renderApp("/")
+
+    expect(await screen.findByText("Halo 4")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /^Add wanted/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each(["Add wanted game", "Add wanted console"])(
+    "has no accessibility violations with the %s drawer open",
+    async (buttonName) => {
+      signInWithCollection("owner")
+
+      const { user } = renderApp("/")
+      await user.click(await screen.findByRole("button", { name: buttonName }))
+      await screen.findByRole("dialog")
+
+      await expectNoViolations(document.body)
+    },
+  )
+})
