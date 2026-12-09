@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import ListRow from "@/components/ListRow"
 import PageHeading from "@/components/PageHeading"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { UserItem } from "@/types/items"
 import { buildSearchEntries, searchEntries } from "@/lib/searchEntries"
@@ -63,7 +64,15 @@ function SearchResults() {
         <ul aria-label="Search results" className="divide-y">
           {results.slice(0, MAX_RESULTS).map((item) => (
             <li key={`${item.type}-${item.id}`}>
-              <ListRow title={item.title} onSelect={() => openItem(item)}>
+              <ListRow
+                title={item.title}
+                badge={
+                  item.status === "wanted" && (
+                    <Badge variant="secondary">Wishlist</Badge>
+                  )
+                }
+                onSelect={() => openItem(item)}
+              >
                 {detailLine(item)}
               </ListRow>
             </li>

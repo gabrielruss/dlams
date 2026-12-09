@@ -328,6 +328,57 @@ describe("search", () => {
     expect(await screen.findByText("1 result")).toBeInTheDocument()
   })
 
+  it("tags a wanted item with a Wishlist badge and opens it", async () => {
+    signInWithItems([
+      ...items,
+      {
+        type: "game",
+        id: 3,
+        collection_id: 1,
+        status: "wanted",
+        collection_name: "Retro game shelf",
+        title: "Halo 4",
+        keywords: ["Xbox 360"],
+        details: [],
+      },
+    ])
+    server.use(
+      http.get(`${api}/collections/1/games`, () =>
+        HttpResponse.json({
+          games: [
+            {
+              id: 3,
+              name: "Halo 4",
+              condition: null,
+              status: "wanted",
+              console_label_id: 1,
+              console_label: "Xbox 360",
+              last_played: null,
+              completed: false,
+            },
+          ],
+        }),
+      ),
+    )
+    const { user, container } = await openSearch()
+    await screen.findByText("4 results")
+
+    const wanted = screen.getByRole("button", { name: /^View Halo 4/ })
+    expect(within(wanted).getByText("Wishlist")).toBeInTheDocument()
+    expect(
+      within(screen.getByRole("button", { name: /^View Halo 3/ })).queryByText(
+        "Wishlist",
+      ),
+    ).not.toBeInTheDocument()
+    await expectNoViolations(container)
+
+    await user.click(wanted)
+    const drawer = await screen.findByRole("dialog")
+    expect(
+      within(drawer).getByRole("button", { name: "Got it" }),
+    ).toBeInTheDocument()
+  })
+
   it("has no accessibility violations with results showing", async () => {
     signInWithItems()
     const { container } = await openSearch()
