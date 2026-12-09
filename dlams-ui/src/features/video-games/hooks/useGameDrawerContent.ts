@@ -52,7 +52,10 @@ function useGameDrawerContent({
   const [shownGame, setShownGame] = useState(openedGame)
   if (openedGame && openedGame !== shownGame) setShownGame(openedGame)
 
-  const status = shownGame?.status ?? addedGameStatus
+  const [isMarkingOwned, setIsMarkingOwned] = useState(false)
+  const status = isMarkingOwned
+    ? "owned"
+    : (shownGame?.status ?? addedGameStatus)
   const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<GameFormValues>({
@@ -91,6 +94,12 @@ function useGameDrawerContent({
     }
     clearErrors()
     setIsEditing(false)
+    setIsMarkingOwned(false)
+  }
+
+  const startMarkingOwned = () => {
+    startEditing()
+    setIsMarkingOwned(true)
   }
 
   const saveGame = (values: GameFormValues) => {
@@ -129,12 +138,14 @@ function useGameDrawerContent({
     form,
     shownGame,
     isWanted,
+    isMarkingOwned,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,
     isDeleting: deleteMutation.isPending,
     isSaving: saveMutation.isPending,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveGame,
     deleteGame,

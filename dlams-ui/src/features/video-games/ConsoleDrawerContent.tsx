@@ -15,7 +15,12 @@ interface ConsoleDrawerContentProps {
   onClose: () => void
 }
 
-function formTitle(isEditing: boolean, isWanted: boolean) {
+function formTitle(
+  isEditing: boolean,
+  isWanted: boolean,
+  isMarkingOwned: boolean,
+) {
+  if (isMarkingOwned) return "Add console to collection"
   if (isEditing) return "Edit console"
   return isWanted ? "Add console to wishlist" : "Add console"
 }
@@ -31,12 +36,14 @@ function ConsoleDrawerContent({
     form,
     shownConsole,
     isWanted,
+    isMarkingOwned,
     isEditing,
     formError,
     deleteError,
     isDeleting,
     isSaving,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveConsole,
     deleteConsole,
@@ -53,7 +60,7 @@ function ConsoleDrawerContent({
       <DrawerTitleBar
         title={
           viewedConsole?.label ??
-          formTitle(shownConsole !== undefined, isWanted)
+          formTitle(shownConsole !== undefined, isWanted, isMarkingOwned)
         }
       />
       {viewedConsole ? (
@@ -63,6 +70,7 @@ function ConsoleDrawerContent({
             isDeleting={isDeleting}
             deleteError={deleteError}
             onEdit={startEditing}
+            onMarkOwned={isWanted ? startMarkingOwned : undefined}
             onDelete={() => deleteConsole(viewedConsole)}
           />
           <ConsoleDetails consoleRecord={viewedConsole} />

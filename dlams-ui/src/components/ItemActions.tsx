@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react"
+import { Check, Pencil, Trash2 } from "lucide-react"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -9,6 +9,7 @@ interface ItemActionsProps {
   deleteError: string | null
   onEdit: () => void
   onDelete: () => void
+  onMarkOwned?: () => void
 }
 
 function ItemActions({
@@ -17,10 +18,17 @@ function ItemActions({
   deleteError,
   onEdit,
   onDelete,
+  onMarkOwned,
 }: ItemActionsProps) {
   return (
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-2">
+        {onMarkOwned && (
+          <Button type="button" onClick={onMarkOwned}>
+            <Check data-icon="inline-start" aria-hidden="true" />
+            Got it
+          </Button>
+        )}
         <Button type="button" variant="outline" onClick={onEdit}>
           <Pencil data-icon="inline-start" aria-hidden="true" />
           Edit

@@ -18,7 +18,12 @@ interface GameDrawerContentProps {
   onClose: () => void
 }
 
-function formTitle(isEditing: boolean, isWanted: boolean) {
+function formTitle(
+  isEditing: boolean,
+  isWanted: boolean,
+  isMarkingOwned: boolean,
+) {
+  if (isMarkingOwned) return "Add game to collection"
   if (isEditing) return "Edit game"
   return isWanted ? "Add game to wishlist" : "Add game"
 }
@@ -35,12 +40,14 @@ function GameDrawerContent({
     form,
     shownGame,
     isWanted,
+    isMarkingOwned,
     isEditing,
     formError,
     deleteError,
     isDeleting,
     isSaving,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveGame,
     deleteGame,
@@ -55,7 +62,10 @@ function GameDrawerContent({
   return (
     <>
       <DrawerTitleBar
-        title={viewedGame?.name ?? formTitle(shownGame !== undefined, isWanted)}
+        title={
+          viewedGame?.name ??
+          formTitle(shownGame !== undefined, isWanted, isMarkingOwned)
+        }
       />
       {viewedGame ? (
         <DrawerBody>
@@ -64,6 +74,7 @@ function GameDrawerContent({
             isDeleting={isDeleting}
             deleteError={deleteError}
             onEdit={startEditing}
+            onMarkOwned={isWanted ? startMarkingOwned : undefined}
             onDelete={() => deleteGame(viewedGame)}
           />
           <GameDetails game={viewedGame} />

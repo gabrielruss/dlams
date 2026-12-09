@@ -37,8 +37,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   one Wishlist card, which was too big, 2026-12-09), owned lists
   filtered, wanted Add drawers (`GameDrawer`, `ConsoleDrawer`
   extracted), wanted view shows only wanted fields; 118 UI tests, lint,
-  format check, build. Not yet checked in a browser. Still to build:
-  "Got it", the share page's Wishlist section (wanted items are mixed into
+  format check, build. Step 2 done 2026-12-09: video games' "Got it"
+  button (in `ItemActions`, wanted items only) opens the form with every
+  field, titled "Add game to collection"; saving makes the item owned,
+  and the owned card's drawer then shows it (same `?item=` link). 121 UI
+  tests, lint, format check, build. Not yet checked in a browser. Still
+  to build: the share page's Wishlist section (wanted items are mixed into
   its lists until then), books, the search badge, and the delete-confirm
   wishlist count.
 - **After the wishlist:** tags (item 18).

@@ -45,7 +45,10 @@ function useConsoleDrawerContent({
   if (openedConsole && openedConsole !== shownConsole)
     setShownConsole(openedConsole)
 
-  const status = shownConsole?.status ?? addedConsoleStatus
+  const [isMarkingOwned, setIsMarkingOwned] = useState(false)
+  const status = isMarkingOwned
+    ? "owned"
+    : (shownConsole?.status ?? addedConsoleStatus)
   const isWanted = status === "wanted"
   const [isEditing, setIsEditing] = useState(false)
   const form = useForm<ConsoleFormValues>({
@@ -85,6 +88,12 @@ function useConsoleDrawerContent({
     }
     clearErrors()
     setIsEditing(false)
+    setIsMarkingOwned(false)
+  }
+
+  const startMarkingOwned = () => {
+    startEditing()
+    setIsMarkingOwned(true)
   }
 
   const saveConsole = (values: ConsoleFormValues) => {
@@ -116,12 +125,14 @@ function useConsoleDrawerContent({
     form,
     shownConsole,
     isWanted,
+    isMarkingOwned,
     isEditing,
     formError: saveMutation.error?.message ?? null,
     deleteError: deleteMutation.error?.message ?? null,
     isDeleting: deleteMutation.isPending,
     isSaving: saveMutation.isPending,
     startEditing,
+    startMarkingOwned,
     leaveForm,
     saveConsole,
     deleteConsole,
