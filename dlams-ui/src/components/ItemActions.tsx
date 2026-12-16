@@ -22,13 +22,13 @@ function ItemActions({
 }: ItemActionsProps) {
   return (
     <div className="flex flex-col items-end gap-2">
+      {onMarkOwned && (
+        <Button type="button" className="w-full" onClick={onMarkOwned}>
+          <Check data-icon="inline-start" aria-hidden="true" />
+          Got it
+        </Button>
+      )}
       <div className="flex items-center gap-2">
-        {onMarkOwned && (
-          <Button type="button" onClick={onMarkOwned}>
-            <Check data-icon="inline-start" aria-hidden="true" />
-            Got it
-          </Button>
-        )}
         <Button type="button" variant="outline" onClick={onEdit}>
           <Pencil data-icon="inline-start" aria-hidden="true" />
           Edit

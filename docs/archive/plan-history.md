@@ -6,6 +6,68 @@ and file paths in it may have moved since. Item numbers match the plan's.
 Earlier history (to 2026-10-09) is in
 [`2026-10-plan-and-work-log.md`](./2026-10-plan-and-work-log.md).
 
+## Wishlist (item 20), merged in PR #33
+
+- **Next step: build the wishlist** (item 20) on the `wishlist` branch.
+  Designed with the owner on 2026-12-05 (decision "Wishlist design").
+  Not committed. Layer 1 (migration `d3a7f2c8e156` and API) built
+  2026-12-05; layer 2 (UI types, `status` sent on every save,
+  `itemsWithStatus` in `lib/itemStatus.ts`, share-page counts owned only)
+  2026-12-07. Updates must send `status`; creates default to owned
+  (owner, 2026-12-07). Checked 2026-12-07: 138 backend tests, Ruff, 110
+  UI tests, lint, format check, build. The migration has not been run on
+  Postgres yet. Layer 3 (visible UI), step 1 done 2026-12-07: video
+  games' "Wanted consoles" and "Wanted games" cards above Consoles and
+  Games (`ConsoleManager` and `GameManager` take a `status`; changed from
+  one Wishlist card, which was too big, 2026-12-09), owned lists
+  filtered, wanted Add drawers (`GameDrawer`, `ConsoleDrawer`
+  extracted), wanted view shows only wanted fields; 118 UI tests, lint,
+  format check, build. Step 2 done 2026-12-09: video games' "Got it"
+  button (in `ItemActions`, wanted items only) opens the form with every
+  field, titled "Add game to collection"; saving makes the item owned.
+  Every successful save (add, edit, Got it) now closes the drawer before
+  the lists refresh (owner, 2026-12-09: handing a Got it item off to the
+  owned card's drawer made the screen jump, and edits match it). 121 UI
+  tests, lint, format check, build. Step 3 done 2026-12-09: share page
+  shows "Wanted consoles"/"Wanted games" (and "Wanted books") cards above
+  the owned cards, only when the collection has wanted items
+  (`SharedListCard`); book rows skip a missing format (`bookRowDetails`).
+  124 UI tests, lint, format check, build. Step 4 done 2026-12-09:
+  books get the same "Wanted books" card, Add, and "Got it"
+  (`BookManager` takes a `status`; `BookDrawer` extracted); a wanted
+  book's Format offers "Any format" (form-only `bookFormOptions` in
+  `books/schemas.ts`), which saves no format. 128 UI tests, lint, format
+  check, build. Step 5 done 2026-12-09: search results tag wanted items
+  with a red "Wishlist" Badge (owner installed `badge`; `ListRow`
+  takes an optional `badge`). The sidebar's access pill was removed
+  (item 21). 129 UI tests, lint, format check, build. Step 6 done 2026-12-09: the
+  delete-collection confirm adds "N wishlist items" (wanted counts of
+  every type, summed). 130 UI tests, lint, format check, build. All of
+  layer 3 is built; still to do: a browser check, and the migration on
+  Postgres.
+
+20. **Wishlist** (owner, 2026-12-04; the next feature, before tags).
+    Items the owner wants but does not own yet, kept in the collection
+    they would join. Designed (owner, 2026-12-04 and 2026-12-05;
+    `docs/decisions.md`, "Wishlist is a status, not a tag" and "Wishlist
+    design"):
+    - A `status` column (`'owned'` or `'wanted'`) on `consoles`, `games`,
+      and `books`; check constraints require condition (consoles, games)
+      and format (books) when owned.
+    - Wanted fields: console: console label, edition (optional). Game:
+      name, console label. Book: title, author, edition and format
+      (optional).
+    - "Got it" makes the item owned in the same collection and asks for
+      the missing fields; the item keeps its id.
+    - Left out of collection counts; shown on share pages in wanted
+      cards above the owned ones; in search with a Wishlist badge.
+    - Each item type gets its own wanted card ("Wanted games") above its
+      owned card, and the wanted cards come first on phones (changed from
+      one Wishlist card, 2026-12-09).
+    - Adding a wanted item starts from the Add button in its wanted
+      card, which opens the type's existing Add drawer showing only
+      the wanted fields.
+
 ## Books (item 11), merged 2026-12-04 in PR #30
 
 - **Books: done** (merged in #30):

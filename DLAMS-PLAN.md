@@ -1,73 +1,43 @@
 # DLAMS plan
 
-Last updated: 2026-12-05
+Last updated: 2026-12-15
 
 The current state of the project. For why things are the way they are, see
 [`docs/decisions.md`](./docs/decisions.md). Finished work is in
 [`docs/archive/plan-history.md`](./docs/archive/plan-history.md); history
 to 2026-10-09 is in [`docs/archive/`](./docs/archive/).
 
-## Where we left off (2026-12-05)
+## Where we left off (2026-12-15)
 
 Start here in a new session. This block is rewritten at the end of a session,
 never appended to. History lives in git and `docs/decisions.md`.
 
-- **Status (2026-12-05).** `main` has everything; nothing is in progress.
-  Last merges: #30 (books, item 11), #32 (the old video-game stats code
-  removed, and the docs restructured, item 19). Run `git status` and `git
-  log` first: the owner commits, pushes, and merges, and a push to `main`
-  deploys (docs included). Create a branch from `main` before any change.
+- **Status (2026-12-15).** `main` has everything but the Got it fix
+  below. Last merges: #32 (docs restructure, item 19), #33 (the
+  wishlist, item 20). Run `git status` and `git log` first: the owner
+  commits, pushes, and merges, and a push to `main` deploys (docs
+  included). Create a branch from `main` before any change.
   `gh` is installed and logged in; do not watch CI unless asked.
 - **Docs layout (new 2026-12-05):** `CLAUDE.md` says which docs to read
   always (this file, the conventions file) and which only when the work
   needs them. Finished work goes to `docs/archive/plan-history.md`, not
   this file; superseded decisions to `docs/archive/decisions-history.md`;
   old ops history to `.private/ops-notes-history.md`.
-- **Next step: build the wishlist** (item 20) on the `wishlist` branch.
-  Designed with the owner on 2026-12-05 (decision "Wishlist design").
-  Not committed. Layer 1 (migration `d3a7f2c8e156` and API) built
-  2026-12-05; layer 2 (UI types, `status` sent on every save,
-  `itemsWithStatus` in `lib/itemStatus.ts`, share-page counts owned only)
-  2026-12-07. Updates must send `status`; creates default to owned
-  (owner, 2026-12-07). Checked 2026-12-07: 138 backend tests, Ruff, 110
-  UI tests, lint, format check, build. The migration has not been run on
-  Postgres yet. Layer 3 (visible UI), step 1 done 2026-12-07: video
-  games' "Wanted consoles" and "Wanted games" cards above Consoles and
-  Games (`ConsoleManager` and `GameManager` take a `status`; changed from
-  one Wishlist card, which was too big, 2026-12-09), owned lists
-  filtered, wanted Add drawers (`GameDrawer`, `ConsoleDrawer`
-  extracted), wanted view shows only wanted fields; 118 UI tests, lint,
-  format check, build. Step 2 done 2026-12-09: video games' "Got it"
-  button (in `ItemActions`, wanted items only) opens the form with every
-  field, titled "Add game to collection"; saving makes the item owned.
-  Every successful save (add, edit, Got it) now closes the drawer before
-  the lists refresh (owner, 2026-12-09: handing a Got it item off to the
-  owned card's drawer made the screen jump, and edits match it). 121 UI
-  tests, lint, format check, build. Step 3 done 2026-12-09: share page
-  shows "Wanted consoles"/"Wanted games" (and "Wanted books") cards above
-  the owned cards, only when the collection has wanted items
-  (`SharedListCard`); book rows skip a missing format (`bookRowDetails`).
-  124 UI tests, lint, format check, build. Step 4 done 2026-12-09:
-  books get the same "Wanted books" card, Add, and "Got it"
-  (`BookManager` takes a `status`; `BookDrawer` extracted); a wanted
-  book's Format offers "Any format" (form-only `bookFormOptions` in
-  `books/schemas.ts`), which saves no format. 128 UI tests, lint, format
-  check, build. Step 5 done 2026-12-09: search results tag wanted items
-  with a red "Wishlist" Badge (owner installed `badge`; `ListRow`
-  takes an optional `badge`). The sidebar's access pill was removed
-  (item 21). 129 UI tests, lint, format check, build. Step 6 done 2026-12-09: the
-  delete-collection confirm adds "N wishlist items" (wanted counts of
-  every type, summed). 130 UI tests, lint, format check, build. All of
-  layer 3 is built; still to do: a browser check, and the migration on
-  Postgres.
-- **After the wishlist:** tags (item 18).
+- **In progress: `fix-got-it-button`** (from `main` after #33; not
+  committed). On a phone, Got it, Edit, and Delete did not fit on one
+  row; Got it is now a full-width button on its own row above Edit and
+  Delete (`ItemActions`, owner, 2026-12-15). 130 UI tests, lint, type
+  check, format check, build. Not yet checked on a phone.
+- **Next step:** tags (item 18), not designed yet.
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`
   (`PastDatePicker`, `PickOrAddCombobox`, `OptionSelect`); see the
   conventions file, Frontend.
-- **What is verified.** Run by Claude on 2026-12-04 (the stats removal):
-  126 backend tests, Ruff, 109 UI tests, lint, format check, type check
-  and build. The owner checked books in a browser on 2026-12-04.
+- **What is verified.** Run by Claude on the wishlist branch before #33
+  merged: 138 backend tests, Ruff, 130 UI tests, lint, format check,
+  type check, and build. The owner checked the wishlist in a browser
+  before merging, and confirmed the deploy (the API runs the migration
+  `d3a7f2c8e156` on start).
 - **Migrations:** the API runs them on start. The owner relies on the
   nightly backup and does not take a manual one before a migration
   (2026-12-04).
@@ -220,8 +190,8 @@ workflow on a self-hosted runner (`.github/workflows/deploy.yml`).
 
 ## Current status
 
-Everything below is deployed; the last merge is PR #30 (books,
-2026-12-04). What shipped when is in
+Everything below is deployed; the last merge is PR #33 (the
+wishlist). What shipped when is in
 [`docs/archive/plan-history.md`](./docs/archive/plan-history.md).
 
 - **Accounts:** invite-only registration (admin-issued, single-use, 7-day
@@ -238,9 +208,14 @@ Everything below is deployed; the last merge is PR #30 (books,
   at `/s/<token>`). Only the owner writes; admin has no implicit
   collection access.
 - **Items:** consoles and games with owner-scoped console labels; books
-  with owner-scoped authors. Drawers open read-only first (`?item=`).
-- **Search:** across all owned collections (`?q=`), and within a share
-  page.
+  with owner-scoped authors. Drawers open read-only first (`?item=`);
+  a successful save closes the drawer.
+- **Wishlist:** items have a status, `owned` or `wanted`. Wanted items
+  sit in their own cards ("Wanted games") above the owned ones, are left
+  out of counts, are shown on share pages, and become owned with "Got
+  it".
+- **Search:** across all owned collections (`?q=`), with a red
+  "Wishlist" badge on wanted items, and within a share page.
 - **UI:** shadcn on Base UI (`base-vega`), the owner's styling pass, and
   an accessibility audit (open checks under item 6).
 - **Operations:** CI on every push; the deploy runs after a passing CI on
@@ -248,7 +223,7 @@ Everything below is deployed; the last merge is PR #30 (books,
 
 **Not implemented:** a screen for sharing with a user (10a), deleting a
 user (9a), item images (12), moving items between collections (13),
-duplicates (14), the wishlist (20), and tags (18).
+duplicates (14), tags (18), and the sidebar's access badges (21).
 
 The latest check results are in "Where we left off".
 
@@ -390,34 +365,13 @@ The working order is in "Where we left off".
     `SidebarTrigger` at every width, frame first, then the footer links as
     `SidebarMenuButton`, then (owner decides) the collection list.
 
-18. **Tags** (owner, 2026-12-02; after the wishlist, item 20, since
-    2026-12-04). Not designed. Tags are labels the owner picks, many per
+18. **Tags** (owner, 2026-12-02; next, now that the wishlist is
+    merged). Not designed. Tags are labels the owner picks, many per
     item, that the app only searches and filters by ("signed",
-    "favorite"). Anything the app must act on is a status instead (see
-    item 20). "Games to sell" stays a collection for now: share links are
+    "favorite"). Anything the app must act on is a status instead, like
+    the wishlist's `wanted` (decision "Wishlist is a status, not a
+    tag"). "Games to sell" stays a collection for now: share links are
     per collection, so a buyer can get a link to just that list.
-
-20. **Wishlist** (owner, 2026-12-04; the next feature, before tags).
-    Items the owner wants but does not own yet, kept in the collection
-    they would join. Designed (owner, 2026-12-04 and 2026-12-05;
-    `docs/decisions.md`, "Wishlist is a status, not a tag" and "Wishlist
-    design"):
-    - A `status` column (`'owned'` or `'wanted'`) on `consoles`, `games`,
-      and `books`; check constraints require condition (consoles, games)
-      and format (books) when owned.
-    - Wanted fields: console: console label, edition (optional). Game:
-      name, console label. Book: title, author, edition and format
-      (optional).
-    - "Got it" makes the item owned in the same collection and asks for
-      the missing fields; the item keeps its id.
-    - Left out of collection counts; shown on share pages in wanted
-      cards above the owned ones; in search with a Wishlist badge.
-    - Each item type gets its own wanted card ("Wanted games") above its
-      owned card, and the wanted cards come first on phones (changed from
-      one Wishlist card, 2026-12-09).
-    - Adding a wanted item starts from the Add button in its wanted
-      card, which opens the type's existing Add drawer showing only
-      the wanted fields.
 
 21. **Sidebar access badges** (owner, 2026-12-09; after a screen for
     sharing a collection with another user). The sidebar showed each
