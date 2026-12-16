@@ -21,14 +21,14 @@ function ItemActions({
   onMarkOwned,
 }: ItemActionsProps) {
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col gap-2">
       {onMarkOwned && (
-        <Button type="button" className="w-full" onClick={onMarkOwned}>
+        <Button type="button" onClick={onMarkOwned}>
           <Check data-icon="inline-start" aria-hidden="true" />
           Got it
         </Button>
       )}
-      <div className="flex items-center gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" onClick={onEdit}>
           <Pencil data-icon="inline-start" aria-hidden="true" />
           Edit

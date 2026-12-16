@@ -23,11 +23,12 @@ never appended to. History lives in git and `docs/decisions.md`.
   needs them. Finished work goes to `docs/archive/plan-history.md`, not
   this file; superseded decisions to `docs/archive/decisions-history.md`;
   old ops history to `.private/ops-notes-history.md`.
-- **In progress: `fix-got-it-button`** (from `main` after #33; not
-  committed). On a phone, Got it, Edit, and Delete did not fit on one
-  row; Got it is now a full-width button on its own row above Edit and
-  Delete (`ItemActions`, owner, 2026-12-15). 130 UI tests, lint, type
-  check, format check, build. Not yet checked on a phone.
+- **In progress: `fix-got-it-button`** (from `main` after #33). On a
+  phone, Got it, Edit, and Delete did not fit on one row; Got it is now a
+  full-width button on its own row, and Edit and Delete share a
+  full-width row below it, half each, in every item drawer (`ItemActions`,
+  owner, 2026-12-16). 130 UI tests, lint, type check, format check. Not
+  yet checked on a phone.
 - **Next step:** tags (item 18), not designed yet.
 - **New convention (2026-12-04):** a control whose behavior is not tied to
   one collection type is built generic from the start in `components/`
